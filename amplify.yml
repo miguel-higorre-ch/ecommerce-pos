@@ -1,0 +1,26 @@
+# AWS Amplify Hosting build specification.
+# App: StoreOps SPA (React + Vite). Output: apps/web/dist.
+# Environment variables (per branch, Amplify console):
+#   VITE_SUPABASE_URL
+#   VITE_SUPABASE_ANON_KEY
+# Rewrite rules are configured in the Amplify app (see docs/implementation/Deployment-and-Rollback-Plan.md):
+#   /api/*      -> API Gateway HTTP API stage
+#   everything else -> /index.html (SPA fallback)
+# Zero-cost policy: build on merge to main; create preview branches on demand so the
+# ~1,000 free build minutes/month are not exhausted. Default *.amplifyapp.com domain.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+    build:
+      commands:
+        - npm run build --workspace @storeops/web
+  artifacts:
+    baseDirectory: apps/web/dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*

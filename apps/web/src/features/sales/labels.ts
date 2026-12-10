@@ -1,0 +1,14 @@
+import type { MessageKey } from '@/lib/i18n'
+import type { PaymentMethod, SaleStatus } from './types'
+
+export const PAYMENT_LABEL: Record<PaymentMethod, MessageKey> = {
+  CASH: 'sales.method.CASH',
+  CARD: 'sales.method.CARD',
+  QR: 'sales.method.QR',
+  TRANSFER: 'sales.method.TRANSFER',
+}
+
+export const SALE_STATUS_LABEL: Record<SaleStatus, MessageKey> = {
+  COMPLETED: 'sales.status.COMPLETED',
+  VOIDED: 'sales.status.VOIDED',
+}

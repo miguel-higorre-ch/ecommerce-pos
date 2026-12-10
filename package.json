@@ -1,0 +1,35 @@
+{
+  "name": "store-ops",
+  "private": true,
+  "version": "0.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @storeops/web",
+    "build": "npm run build --workspace @storeops/web",
+    "preview": "npm run preview --workspace @storeops/web",
+    "lint": "oxlint apps packages api e2e playwright.config.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc --noEmit -p e2e && tsc --noEmit -p serverless",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test",
+    "supabase:start": "supabase start",
+    "supabase:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:push": "supabase db push",
+    "gen:types": "supabase gen types typescript --local > packages/shared/src/database.types.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "@types/aws-lambda": "^8.10.165",
+    "esbuild": "^0.28.2",
+    "oxlint": "^1.96.0",
+    "prettier": "^3.6.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

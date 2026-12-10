@@ -1,0 +1,107 @@
+# StoreOps
+
+Internal management application for a small hardware store: POS, inventory, purchasing, customers, cash sessions, and reports.
+
+## Stack
+
+- **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS, React Router, TanStack Query, React Hook Form + Zod
+- **Backend:** Supabase (PostgreSQL, Auth, RLS)
+- **Hosting:** AWS Amplify Hosting (SPA, branch previews)
+- **Transactions:** AWS Lambda behind API Gateway (source under `api/`)
+- **Files:** Amazon S3 (private bucket, deferred until image upload)
+- **UI language:** Spanish (MVP)
+- **CI:** GitHub Actions
+
+## Repository layout
+
+```
+store-ops/
+  apps/web/           React application
+  packages/shared/    shared types, roles, permissions, money helpers
+  packages/validation/ Zod schemas
+  supabase/           config, migrations, seed
+  e2e/                Playwright tests
+  docs/               requirements, design, phase-0, manuals
+  amplify.yml         AWS Amplify Hosting build specification
+```
+
+## Prerequisites
+
+- Node.js LTS (>= 20) and npm
+- Docker (for the local Supabase stack)
+- Supabase CLI
+
+## Setup
+
+```bash
+npm install
+npm run supabase:start       # starts local Supabase (Docker)
+npm run db:reset             # applies migrations + seed
+npm run gen:types            # generates TypeScript types from the DB
+cp apps/web/.env.example apps/web/.env.local
+npm run dev
+```
+
+Local services (default ports): API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`, DB `54322`.
+
+## Environment variables (`apps/web/.env.local`)
+
+| Variable                 | Description                                       |
+| ------------------------ | ------------------------------------------------- |
+| `VITE_SUPABASE_URL`      | Supabase API URL (local or remote)                |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon key (safe in browser only with RLS) |
+
+Never put the service-role key in the frontend. It belongs only in server-side environments.
+
+## Scripts
+
+| Script                                     | Description                              |
+| ------------------------------------------ | ---------------------------------------- |
+| `npm run dev`                              | Start the web app                        |
+| `npm run build`                            | Type-check and build the web app         |
+| `npm run lint`                             | Lint workspaces with oxlint              |
+| `npm run typecheck`                        | Type-check all workspaces                |
+| `npm run test`                             | Run unit tests (Vitest)                  |
+| `npm run test:e2e`                         | Run Playwright tests                     |
+| `npm run supabase:start` / `supabase:stop` | Manage local Supabase                    |
+| `npm run db:reset`                         | Apply migrations + seed locally          |
+| `npm run gen:types`                        | Generate DB types into `packages/shared` |
+
+## First administrator
+
+New users get the `CASHIER` role by default (via the `auth.users` trigger). Promote the first administrator locally:
+
+```sql
+update public.profiles set role = 'ADMIN' where email = 'you@example.com';
+```
+
+Role changes are enforced by RLS; only an `ADMIN` can update profiles from the app once that screen ships.
+
+## Implementation status
+
+Implemented locally and covered by unit checks, database smoke tests, and browser flows:
+
+- Phase 1 — foundation, auth, roles, protected routes, CI
+- Phase 2 — catalog, reference data, product CRUD
+- Phase 3 — inventory ledger, adjustments, opening stock, stock counts
+- Phase 4 — POS cart/search, role-based discounts, split payments, idempotent posting, receipts, sales history
+- Phase 5 — cash sessions, cash in/out, expected cash, close and variance review
+
+Known limitations:
+
+- Product image upload (Amazon S3) and CSV import/export are deferred.
+- Void/refund (P-07), purchasing (Phase 6), and reports/administration (Phase 7) are not implemented yet.
+- Per OQ-11, a sale may post without an open cash session; when a session is open, cash movements are recorded automatically.
+- The app bundle is not code-split yet.
+
+## Local-first rule
+
+Migrations, RLS policies, and transactional workflows must be applied and tested on the local Supabase instance (`supabase start` + `db:reset`) before being pushed to any remote project.
+
+## Deployment
+
+The SPA is deployed on **AWS Amplify Hosting** using `amplify.yml` (GitHub-connected builds, branch previews, SPA fallback rewrites). Transactional endpoints run on **AWS Lambda behind API Gateway**, reached through the Amplify `/api/*` rewrite. Files use **Amazon S3** when image upload is implemented. The target running cost is **$0/month inside AWS Free Tier**, with $0.01 billing alerts and no paid services (default `*.amplifyapp.com` domain, no NAT Gateway/Route 53/WAF/provisioned concurrency). Full configuration, rollback, and the free-tier budget are in `docs/implementation/Deployment-and-Rollback-Plan.md`.
+
+## Documentation
+
+See `docs/` — start with `docs/README.md` and `docs/phase-0/`.

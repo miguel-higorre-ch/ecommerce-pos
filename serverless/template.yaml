@@ -1,0 +1,129 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >-
+  StoreOps transactional API. AWS Lambda behind an API Gateway HTTP API, sized
+  for the zero-cost AWS Free Tier policy (no provisioned concurrency, short log
+  retention, few alarms).
+
+Parameters:
+  StageName:
+    Type: String
+    Default: prod
+    AllowedValues: [preview, prod]
+  SupabaseUrl:
+    Type: String
+    Description: Supabase project URL used by the Lambda handler.
+  SupabaseAnonKey:
+    Type: String
+    NoEcho: true
+    Description: Supabase anon key (never the service-role key).
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    MemorySize: 256
+    Timeout: 20
+    Architectures: [x86_64]
+    Environment:
+      Variables:
+        SUPABASE_URL: !Ref SupabaseUrl
+        SUPABASE_ANON_KEY: !Ref SupabaseAnonKey
+
+Resources:
+  StoreOpsHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref StageName
+      Tags:
+        Application: storeops
+        Stage: !Ref StageName
+
+  SalesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub storeops-sales-${StageName}
+      Description: Posts a sale atomically through the post_sale RPC.
+      CodeUri: ../
+      Handler: api/sales.handler
+      Events:
+        PostSale:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref StoreOpsHttpApi
+            Path: /sales
+            Method: POST
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - api/sales.ts
+        Format: esm
+        Target: node22
+        Minify: true
+        Sourcemap: false
+
+  SalesFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/storeops-sales-${StageName}
+      RetentionInDays: 7
+
+  LambdaErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub storeops-${StageName}-lambda-errors
+      AlarmDescription: Sale endpoint is failing; check the function logs.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref SalesFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 3
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  LambdaThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub storeops-${StageName}-lambda-throttles
+      AlarmDescription: Concurrency pressure on the sale endpoint.
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref SalesFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  ApiServerErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub storeops-${StageName}-api-5xx
+      AlarmDescription: API Gateway is returning server errors.
+      Namespace: AWS/ApiGateway
+      MetricName: 5XXError
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref StoreOpsHttpApi
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+Outputs:
+  ApiEndpoint:
+    Description: Base URL for the Amplify /api/* rewrite.
+    Value: !Sub https://${StoreOpsHttpApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}
+  SalesFunctionName:
+    Value: !Ref SalesFunction
+  StageName:
+    Value: !Ref StageName

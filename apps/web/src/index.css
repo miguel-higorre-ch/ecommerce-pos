@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-canvas: #f8f9fa;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f4f6f7;
+  --color-surface-table-head: #f5f7f8;
+  --color-surface-muted: #edf0f2;
+  --color-surface-chip: #edf1f3;
+  --color-surface-hover: #fffaf7;
+  --color-surface-alert-row: #fffbf8;
+  --color-surface-alert-card: #fffaf6;
+
+  --color-rail: #181b20;
+  --color-rail-divider: #32363c;
+  --color-rail-active-bg: #38261f;
+  --color-rail-active-text: #ff8953;
+  --color-rail-text: #d3d8dd;
+  --color-rail-label: #98a3ad;
+  --color-rail-meta: #b9c1c8;
+  --color-rail-status: #bfc8cf;
+
+  --color-ink: #181b20;
+  --color-ink-secondary: #57656f;
+  --color-ink-tertiary: #3f515a;
+  --color-ink-subtle: #8f9aa3;
+
+  --color-line: #e4e8eb;
+  --color-line-topbar: #e5e8ea;
+  --color-line-control: #b4bec5;
+
+  --color-brand: #ff6720;
+  --color-brand-hover: #f44f0a;
+  --color-brand-ink: #181b20;
+  --color-accent-text: #a33a0a;
+  --color-accent-tint: #fff0e8;
+  --color-accent-border: #ffd1bc;
+  --color-accent-border-soft: #ffdbc9;
+  --color-accent-border-alert: #ffd8c3;
+  --color-accent-border-strong: #ff9a69;
+
+  --color-success-bg: #e9f6ef;
+  --color-success-text: #176549;
+  --color-success-dot: #2c996c;
+  --color-online-dot: #53d4a0;
+
+  --color-danger-bg: #fcebe8;
+  --color-danger-bg-alt: #fcebe4;
+  --color-danger-text: #9f332d;
+
+  --shadow-drawer: -8px 0px 24px 0px rgba(18, 20, 23, 0.18);
+  --shadow-modal: 0px 10px 30px 0px rgba(18, 20, 23, 0.22);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-numeric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--color-accent-text);
+}
+
+.kbd-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background-color: var(--color-surface-muted);
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-ink-tertiary);
+}
+
+@media print {
+  body {
+    background-color: #fff;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #receipt,
+  #receipt * {
+    visibility: visible;
+  }
+
+  #receipt {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+}

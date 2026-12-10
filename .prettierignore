@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+docs
+package-lock.json
+packages/shared/src/database.types.ts
+supabase/.temp
+playwright-report
+test-results
