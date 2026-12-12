@@ -1013,6 +1013,9 @@ isOneToOne: false
 "convert_order_to_sale":
 { Args: { "p_order_id": string }; Returns: string
                            },
+"cancel_order":
+{ Args: { "p_order_id": string,"p_reason": string }; Returns: undefined
+                           },
 "create_order":
 { Args: { "p_idempotency_key": string,"p_payload": Json }; Returns: Json
                            },
@@ -1028,8 +1031,14 @@ isOneToOne: false
 "current_user_role":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["app_role"]
                            },
+"expire_orders":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "get_order":
 { Args: { "p_public_token": string }; Returns: Json
+                           },
+"mark_paid_at_store":
+{ Args: { "p_order_id": string }; Returns: string
                            },
 "open_cash_session":
 { Args: { "p_notes"?: string,"p_opening_float": number }; Returns: {
@@ -1054,6 +1063,9 @@ isOneToOne: false
       } },
 "post_sale":
 { Args: { "p_customer_id"?: string,"p_discount_total"?: number,"p_idempotency_key": string,"p_items": Json,"p_notes"?: string,"p_payments": Json }; Returns: string
+                           },
+"review_payment":
+{ Args: { "p_approve": boolean,"p_order_id": string,"p_reason"?: string | null }; Returns: string | null
                            },
 "receive_purchase_order":
 { Args: { "p_idempotency_key": string,"p_items": Json,"p_notes"?: string,"p_order_id": string,"p_supplier_reference"?: string }; Returns: string
@@ -1132,6 +1144,9 @@ isOneToOne: false
       } },
 "update_purchase_order":
 { Args: { "p_items": Json,"p_notes": string,"p_order_id": string,"p_supplier_id": string,"p_supplier_reference": string }; Returns: string
+                           },
+"update_fulfillment":
+{ Args: { "p_new_status": string,"p_order_id": string }; Returns: undefined
                            }
           }
           Enums: {

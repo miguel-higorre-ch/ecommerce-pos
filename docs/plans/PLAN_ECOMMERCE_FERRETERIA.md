@@ -1,7 +1,7 @@
 # PLAN MAESTRO: E-commerce para Ferretería integrado a POS + Inventario
 
 > **Documento vivo para agentes de IA y desarrolladores.**
-> Última actualización: 2026-12-11 · Versión del plan: 1.0
+> Última actualización: 2026-12-12 · Versión del plan: 1.0
 > Idioma de trabajo: español (código, identificadores y commits en inglés).
 
 ---
@@ -384,7 +384,23 @@ Todas con `SECURITY DEFINER` y `set search_path = ''`; permisos explícitos (`re
 | `convert_order_to_sale(order_id uuid)` | interna | Crea la venta con canal `ONLINE` llamando a `private.post_sale_core`, honra precios congelados, descuenta stock real, libera reservas y guarda `orders.sale_id`. **Idempotente** por `orders.sale_id` y `sales.idempotency_key = order:<id>`; sin `execute` para `anon` ni `authenticated`. |
 | `update_fulfillment(order_id uuid, new_status text)` | staff | Valida transición permitida. |
 | `cancel_order(order_id uuid, reason text)` | staff | Cancela y libera reservas. |
-| `expire_orders()` | pg_cron | Expira pedidos vencidos (`payment_status in ('pending','rejected')` y `expires_at < now()`), libera reservas. |
+| `expire_orders()` | pg_cron | Expira pedidos vencidos (`payment_status in ('pending','rejected')` y `expires_at <= now()`), actualiza los pagos pendientes/rechazados y libera reservas. Usa `FOR UPDATE SKIP LOCKED`; el job `storefront-expire-orders` se ejecuta cada 5 minutos. |
+
+**Verificar el job y su historial:**
+
+```sql
+select jobid, schedule, command, active
+from cron.job
+where jobname = 'storefront-expire-orders';
+
+select status, start_time, end_time, return_message
+from cron.job_run_details
+where jobid = (select jobid from cron.job where jobname = 'storefront-expire-orders')
+order by start_time desc
+limit 10;
+```
+
+**Desactivarlo temporalmente:** `select cron.alter_job((select jobid from cron.job where jobname = 'storefront-expire-orders'), active := false);`. Para reactivarlo, usar `active := true`. Para quitarlo permanentemente: `select cron.unschedule('storefront-expire-orders');`. Se conserva la extensión `pg_cron` al revertir esta migración, porque otras tareas pueden usarla.
 
 ---
 
@@ -473,8 +489,8 @@ Todas con `SECURITY DEFINER` y `set search_path = ''`; permisos explícitos (`re
 | F1-06 | `create_order` con cálculo de precios en servidor, congelamiento en `order_items`, descuentos/promociones con límites por rol, bloqueo `FOR UPDATE`, reservas e idempotencia. | `[ ]` |
 | F1-07 | `get_order`, `create_proof_upload`, `submit_payment_proof`. | `[x]` |
 | F1-08 | `convert_order_to_sale` mediante un núcleo de venta adaptado: idempotente, honra los precios congelados y aplica el descuento del pedido con MANAGER ≤ 10 % y ADMIN ≤ `admin_discount_limit`. | `[x]` |
-| F1-09 | `review_payment`, `mark_paid_at_store`, `update_fulfillment`, `cancel_order` con validación de transiciones. | `[ ]` |
-| F1-10 | `expire_orders` + programación con `pg_cron`. | `[ ]` |
+| F1-09 | `review_payment`, `mark_paid_at_store`, `update_fulfillment`, `cancel_order` con validación de transiciones. | `[x]` |
+| F1-10 | `expire_orders` + programación con `pg_cron`. | `[x]` |
 | F1-11 | Pruebas de base de datos: concurrencia (dos compras simultáneas del último ítem), idempotencia, expiración, transiciones inválidas, precio congelado tras cambiar el catálogo y topes de descuento por rol. | `[ ]` |
 
 **Criterios:** con stock = 1, dos `create_order` simultáneos → exactamente uno tiene éxito; reintentar con la misma `idempotency_key` no duplica; convertir dos veces a venta no duplica la venta ni el descuento; cambiar `products.sale_price` después de `create_order` no altera el total de la venta convertida; MANAGER no supera 10 % y ADMIN no supera `admin_discount_limit`.
@@ -623,11 +639,11 @@ Todas con `SECURITY DEFINER` y `set search_path = ''`; permisos explícitos (`re
 | Fase | Estado | Gate | Responsable/Agente | Fecha |
 |---|---|---|---|---|
 | Fase 0 — Descubrimiento | `[~]` En curso (F0-01…F0-06 listas) | `[ ]` | Copilot | 2026-12-11 |
-| Fase 1 — MVP pagos manuales | `[~]` En curso (F1-02 lista) | `[ ]` | DeepSeek | 2026-12-11 |
+| Fase 1 — MVP pagos manuales | `[~]` En curso (F1-02, F1-07, F1-08, F1-09 y F1-10 listas) | `[ ]` | Codex | 2026-12-12 |
 | Fase 2 — Operación y mejoras | `[ ]` Pendiente | `[ ]` | — | — |
 | Fase 3 — Pasarela + facturación | `[ ]` Pendiente (bloqueada por NIT) | `[ ]` | — | — |
 
-**Tarea actual:** F1-02 completada; siguiente F1-03 (RLS, grants y Storage). F0-07 sigue pendiente.
+**Tarea actual:** F1-10 completada; pendiente F1-11 (suite de pruebas de concurrencia/idempotencia y reglas de conversión). F0-07 y F0-08 siguen pendientes.
 **Bloqueos conocidos:** NIT del cliente (afecta solo Fase 3).
 
 ---
@@ -646,6 +662,8 @@ Todas con `SECURITY DEFINER` y `set search_path = ''`; permisos explícitos (`re
 | 2026-12-11 | DeepSeek | F1-02 | Flag `products.is_published` (default `false`) y vista owner-privileged `storefront_products` con `available_qty = stock real − reservas activas`. `anon` recibe solo `select` en la vista. `supabase db reset` limpio y 20 pruebas pgTAP en verde. | `supabase/migrations/20261211000002_storefront_products.sql`; `supabase/tests/storefront_products.test.sql`; `packages/shared/src/database.types.ts`; `docs/plans/PLAN_ECOMMERCE_FERRETERIA.md` |
 | 2026-12-12 | DeepSeek | F1-07 | RPCs públicas `get_order`, `create_proof_upload` y `submit_payment_proof`; rutas no adivinables de 30 min con una sola activa por pedido, verificadas por la política INSERT de Storage; transición `pending|rejected → proof_submitted` con bloqueo de fila y consumo de ruta. `supabase db reset` limpio, 64 pruebas pgTAP en verde y smoke HTTP real de firma + subida a Storage local. | `supabase/migrations/20261211000005_order_lookup_proof_upload.sql`; `supabase/tests/order_lookup_proof_upload.test.sql`; `packages/shared/src/database.types.ts`; `docs/plans/PLAN_ECOMMERCE_FERRETERIA.md` |
 | 2026-12-12 | DeepSeek | F1-08 | Núcleo compartido `private.post_sale_core` extraído de `post_sale`; `convert_order_to_sale` interna, atómica e idempotente por `orders.sale_id`/`order:<id>`, con precios congelados, stock real, liberación de reservas, pagos mapeados y topes de descuento por rol. Se agregó `sale_channel`/`sales.channel` y el POS muestra el origen en historial y recibo sin cambiar el contrato de `post_sale`. `supabase db reset` limpio y 56 pruebas pgTAP en verde para F1-08. El suite completo conserva fallos preexistentes en `create_order.test.sql` y `test_do_block.sql`, ajenos a esta tarea. | `supabase/migrations/20261212000001_convert_order_to_sale.sql`; `supabase/tests/convert_order_to_sale.test.sql`; `packages/shared/src/database.types.ts`; `apps/pos/src/features/sales/SalesPage.tsx`; `apps/pos/src/features/sales/ReceiptPage.tsx`; `apps/pos/src/features/sales/labels.ts`; `apps/pos/src/features/sales/types.ts`; `apps/pos/src/lib/i18n.ts`; `docs/plans/PLAN_ECOMMERCE_FERRETERIA.md` |
+| 2026-12-12 | Codex | F1-09 | RPCs staff-only para aprobar/rechazar pagos, cobrar en tienda, cambiar fulfillment y cancelar pedidos. Las transiciones se validan y bloquean por fila; aprobar convierte en venta en la misma transacción e idempotentemente. Rechazo guarda motivo/revisor/fecha y mantiene el pedido reintentable; cancelar audita el motivo y libera reservas. Se corrigió la denegación explícita para perfiles inactivos. `supabase db reset` local limpio, 20 pruebas pgTAP específicas y lint/typecheck/build/tests del monorepo en verde. | `supabase/migrations/20261212000002_staff_order_actions.sql`; `supabase/tests/staff_order_actions.test.sql`; `packages/shared/src/database.types.ts`; `docs/plans/PLAN_ECOMMERCE_FERRETERIA.md` |
+| 2026-12-12 | Codex | F1-10 | `expire_orders()` bloquea pedidos vencidos con `FOR UPDATE SKIP LOCKED`, expira estados pending/rejected y pagos relacionados y libera reservas; `proof_submitted` no entra en el filtro. `pg_cron` programa `storefront-expire-orders` cada cinco minutos. Se documentaron consultas de verificación y desactivación reversible. `supabase db reset` local limpio y 12 pruebas pgTAP en verde. | `supabase/migrations/20261212000003_expire_orders_cron.sql`; `supabase/tests/expire_orders.test.sql`; `packages/shared/src/database.types.ts`; `docs/plans/PLAN_ECOMMERCE_FERRETERIA.md` |
 
 **Decisiones nuevas o cambios al plan:**
 
