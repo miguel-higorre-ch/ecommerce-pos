@@ -8,7 +8,7 @@ const OPEN_FORM = 'Abrir caja'
 test('opens cash, sells, records a movement, and closes balanced', async ({ page }) => {
   await signIn(page, CASHIER)
 
-  await page.getByRole('link', { name: 'Caja' }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Caja', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Caja' })).toBeVisible()
 
   // A previous aborted run may have left a session open for this cashier.
@@ -28,14 +28,14 @@ test('opens cash, sells, records a movement, and closes balanced', async ({ page
   await expect(activeTitle).toBeVisible()
 
   // Sell one Martillo (Bs 219 cash) from the POS.
-  await page.getByRole('link', { name: 'Punto de venta' }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Punto de venta', exact: true }).click()
   await page.getByRole('button', { name: /Martillo de uña 16 oz/ }).click()
   await page.getByRole('button', { name: 'Cobrar' }).click()
   await page.getByRole('button', { name: 'Registrar venta' }).click()
   await expect(page.getByRole('heading', { name: 'Recibo de venta' })).toBeVisible()
 
   // The sale must be linked to the drawer: 100 float + 219 cash sale.
-  await page.getByRole('link', { name: 'Caja' }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Caja', exact: true }).click()
   const expectedCash = page.locator('dt:has-text("Efectivo esperado") + dd')
   await expect(page.locator('dt:has-text("Ventas en efectivo") + dd')).toHaveText('Bs 219,00')
   await expect(expectedCash).toHaveText('Bs 319,00')

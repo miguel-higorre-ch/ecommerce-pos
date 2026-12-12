@@ -16,7 +16,7 @@ Internal management application for a small hardware store: POS, inventory, purc
 
 ```
 store-ops/
-  apps/web/           React application
+  apps/pos/           POS React application
   packages/shared/    shared types, roles, permissions, money helpers
   packages/validation/ Zod schemas
   supabase/           config, migrations, seed
@@ -37,14 +37,14 @@ store-ops/
 npm install
 npm run supabase:start       # starts local Supabase (Docker)
 npm run db:reset             # applies migrations + seed
-npm run gen:types            # generates TypeScript types from the DB
-cp apps/web/.env.example apps/web/.env.local
+npm run types:gen            # generates TypeScript types from the DB
+cp apps/pos/.env.example apps/pos/.env.local
 npm run dev
 ```
 
 Local services (default ports): API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`, DB `54322`.
 
-## Environment variables (`apps/web/.env.local`)
+## Environment variables (`apps/pos/.env.local`)
 
 | Variable                 | Description                                       |
 | ------------------------ | ------------------------------------------------- |
@@ -58,14 +58,14 @@ Never put the service-role key in the frontend. It belongs only in server-side e
 | Script                                     | Description                              |
 | ------------------------------------------ | ---------------------------------------- |
 | `npm run dev`                              | Start the web app                        |
-| `npm run build`                            | Type-check and build the web app         |
+| `npm run build`                            | Build all workspaces                     |
 | `npm run lint`                             | Lint workspaces with oxlint              |
 | `npm run typecheck`                        | Type-check all workspaces                |
 | `npm run test`                             | Run unit tests (Vitest)                  |
 | `npm run test:e2e`                         | Run Playwright tests                     |
 | `npm run supabase:start` / `supabase:stop` | Manage local Supabase                    |
 | `npm run db:reset`                         | Apply migrations + seed locally          |
-| `npm run gen:types`                        | Generate DB types into `packages/shared` |
+| `npm run types:gen`                        | Generate DB types into `packages/shared` |
 
 ## First administrator
 

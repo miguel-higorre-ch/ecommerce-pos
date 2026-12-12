@@ -7,9 +7,9 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace @storeops/web",
-    "build": "npm run build --workspace @storeops/web",
-    "preview": "npm run preview --workspace @storeops/web",
+    "dev": "npm run dev --workspace @storeops/pos",
+    "build": "npm run build --workspaces --if-present",
+    "preview": "npm run preview --workspace @storeops/pos",
     "lint": "oxlint apps packages api e2e playwright.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -20,7 +20,8 @@
     "supabase:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:push": "supabase db push",
-    "gen:types": "supabase gen types typescript --local > packages/shared/src/database.types.ts"
+    "types:gen": "supabase gen types typescript --local --schema public > packages/shared/src/database.types.ts",
+    "gen:types": "npm run types:gen"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",

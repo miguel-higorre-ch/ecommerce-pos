@@ -4,7 +4,7 @@ import { signIn } from './support/auth'
 test('records a stock count and posts the adjustment', async ({ page }) => {
   await signIn(page)
 
-  await page.getByRole('link', { name: 'Inventario' }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Inventario', exact: true }).click()
   await page.getByRole('link', { name: 'Conteos' }).click()
   await expect(page.getByRole('heading', { name: 'Conteos de inventario' })).toBeVisible()
 
@@ -27,7 +27,7 @@ test('records a stock count and posts the adjustment', async ({ page }) => {
   await expect(page.getByText('Este conteo ya fue procesado y no se puede editar.')).toBeVisible()
 
   // The balance and the kardex reflect the posted adjustment.
-  await page.getByRole('link', { name: 'Inventario' }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Inventario', exact: true }).click()
   await page.getByRole('link', { name: /Tornillo pija/ }).click()
   await expect(page.getByRole('heading', { name: /Tornillo pija/ })).toBeVisible()
 

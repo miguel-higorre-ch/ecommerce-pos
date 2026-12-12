@@ -1,5 +1,5 @@
 # AWS Amplify Hosting build specification.
-# App: StoreOps SPA (React + Vite). Output: apps/web/dist.
+# App: StoreOps POS SPA (React + Vite). Output: apps/pos/dist.
 # Environment variables (per branch, Amplify console):
 #   VITE_SUPABASE_URL
 #   VITE_SUPABASE_ANON_KEY
@@ -16,9 +16,9 @@ frontend:
         - npm ci
     build:
       commands:
-        - npm run build --workspace @storeops/web
+        - npm run build --workspace @storeops/pos
   artifacts:
-    baseDirectory: apps/web/dist
+    baseDirectory: apps/pos/dist
     files:
       - '**/*'
   cache:

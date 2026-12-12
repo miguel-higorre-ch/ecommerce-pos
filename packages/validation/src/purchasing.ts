@@ -17,7 +17,20 @@ export const supplierSchema = z.object({
   isActive: z.boolean(),
 })
 
+export const customerSchema = z.object({
+  name: z.string().trim().min(1, 'El nombre es obligatorio').max(200),
+  docType: optionalText(20),
+  docNumber: optionalText(40),
+  email: optionalEmail,
+  phone: optionalText(40),
+  address: optionalText(300),
+  notes: optionalText(1000),
+  isActive: z.boolean(),
+})
+
 export type SupplierInput = z.infer<typeof supplierSchema>
+
+export type CustomerInput = z.infer<typeof customerSchema>
 
 export const purchaseOrderItemSchema = z.object({
   productId: z.string().uuid('Selecciona un producto'),

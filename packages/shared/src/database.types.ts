@@ -188,6 +188,12 @@ isOneToOne: false
       referencedRelation: "products"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "goods_receipt_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "storefront_products"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "goods_receipt_items_purchase_order_item_id_fkey"
       columns: ["purchase_order_item_id"]
 isOneToOne: false
@@ -251,6 +257,12 @@ isOneToOne: false
 isOneToOne: true
       referencedRelation: "products"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inventory_balances_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: true
+      referencedRelation: "storefront_products"
+      referencedColumns: ["id"]
     }
                   ]
                 },"inventory_movements": {
@@ -276,6 +288,116 @@ isOneToOne: false
       columns: ["product_id"]
 isOneToOne: false
       referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inventory_movements_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "storefront_products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"order_items": {
+                  Row: {
+                    "id": string,"line_total": number,"name_snapshot": string,"order_id": string,"product_id": string,"quantity": number,"sku_snapshot": string,"unit_price": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"line_total": number,"name_snapshot": string,"order_id": string,"product_id": string,"quantity": number,"sku_snapshot": string,"unit_price": number
+                  }
+                  Update: {
+                    "id"?: string,"line_total"?: number,"name_snapshot"?: string,"order_id"?: string,"product_id"?: string,"quantity"?: number,"sku_snapshot"?: string,"unit_price"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_items_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "storefront_products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"order_payments": {
+                  Row: {
+                    "amount": number,"created_at": string,"id": string,"order_id": string,"proof_path": string | null,"provider": string,"provider_ref": string | null,"reject_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"id"?: string,"order_id": string,"proof_path"?: string | null,"provider": string,"provider_ref"?: string | null,"reject_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"id"?: string,"order_id"?: string,"proof_path"?: string | null,"provider"?: string,"provider_ref"?: string | null,"reject_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_payments_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_payments_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"orders": {
+                  Row: {
+                    "created_at": string,"customer_email": string | null,"customer_id": string | null,"customer_name": string,"customer_phone": string,"delivery_address": string | null,"delivery_method": string,"discount_total": number,"doc_number": string | null,"doc_type": string | null,"expires_at": string | null,"fulfillment_status": string,"id": string,"idempotency_key": string | null,"legal_name": string | null,"order_number": number,"payment_status": string,"promotion_code": string | null,"public_token": string,"sale_id": string | null,"subtotal": number,"tax_total": number,"total": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"customer_email"?: string | null,"customer_id"?: string | null,"customer_name": string,"customer_phone": string,"delivery_address"?: string | null,"delivery_method": string,"discount_total"?: number,"doc_number"?: string | null,"doc_type"?: string | null,"expires_at"?: string | null,"fulfillment_status"?: string,"id"?: string,"idempotency_key"?: string | null,"legal_name"?: string | null,"order_number"?: never,"payment_status"?: string,"promotion_code"?: string | null,"public_token"?: string,"sale_id"?: string | null,"subtotal": number,"tax_total"?: number,"total": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"customer_email"?: string | null,"customer_id"?: string | null,"customer_name"?: string,"customer_phone"?: string,"delivery_address"?: string | null,"delivery_method"?: string,"discount_total"?: number,"doc_number"?: string | null,"doc_type"?: string | null,"expires_at"?: string | null,"fulfillment_status"?: string,"id"?: string,"idempotency_key"?: string | null,"legal_name"?: string | null,"order_number"?: never,"payment_status"?: string,"promotion_code"?: string | null,"public_token"?: string,"sale_id"?: string | null,"subtotal"?: number,"tax_total"?: number,"total"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "orders_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: true
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payment_proof_uploads": {
+                  Row: {
+                    "consumed_at": string | null,"created_at": string,"expires_at": string,"id": string,"order_id": string,"path": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "consumed_at"?: string | null,"created_at"?: string,"expires_at": string,"id"?: string,"order_id": string,"path": string
+                  }
+                  Update: {
+                    "consumed_at"?: string | null,"created_at"?: string,"expires_at"?: string,"id"?: string,"order_id"?: string,"path"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_proof_uploads_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
       referencedColumns: ["id"]
     }
                   ]
@@ -303,18 +425,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "products"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_price_history_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "storefront_products"
+      referencedColumns: ["id"]
     }
                   ]
                 },"products": {
                   Row: {
-                    "barcode": string | null,"brand_id": string | null,"category_id": string | null,"cost_price": number,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"image_blob_url": string | null,"is_active": boolean,"iva_rate": number,"minimum_stock": number,"name": string,"sale_price": number,"sin_product_code": string | null,"sku": string,"unit_id": string,"updated_at": string
+                    "barcode": string | null,"brand_id": string | null,"category_id": string | null,"cost_price": number,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"image_blob_url": string | null,"is_active": boolean,"is_published": boolean,"iva_rate": number,"minimum_stock": number,"name": string,"sale_price": number,"sin_product_code": string | null,"sku": string,"unit_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "barcode"?: string | null,"brand_id"?: string | null,"category_id"?: string | null,"cost_price"?: number,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"image_blob_url"?: string | null,"is_active"?: boolean,"iva_rate"?: number,"minimum_stock"?: number,"name": string,"sale_price"?: number,"sin_product_code"?: string | null,"sku": string,"unit_id": string,"updated_at"?: string
+                    "barcode"?: string | null,"brand_id"?: string | null,"category_id"?: string | null,"cost_price"?: number,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"image_blob_url"?: string | null,"is_active"?: boolean,"is_published"?: boolean,"iva_rate"?: number,"minimum_stock"?: number,"name": string,"sale_price"?: number,"sin_product_code"?: string | null,"sku": string,"unit_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "barcode"?: string | null,"brand_id"?: string | null,"category_id"?: string | null,"cost_price"?: number,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"image_blob_url"?: string | null,"is_active"?: boolean,"iva_rate"?: number,"minimum_stock"?: number,"name"?: string,"sale_price"?: number,"sin_product_code"?: string | null,"sku"?: string,"unit_id"?: string,"updated_at"?: string
+                    "barcode"?: string | null,"brand_id"?: string | null,"category_id"?: string | null,"cost_price"?: number,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"image_blob_url"?: string | null,"is_active"?: boolean,"is_published"?: boolean,"iva_rate"?: number,"minimum_stock"?: number,"name"?: string,"sale_price"?: number,"sin_product_code"?: string | null,"sku"?: string,"unit_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -376,6 +504,12 @@ isOneToOne: false
       referencedRelation: "products"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "purchase_order_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "storefront_products"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "purchase_order_items_purchase_order_id_fkey"
       columns: ["purchase_order_id"]
 isOneToOne: false
@@ -434,6 +568,12 @@ isOneToOne: false
       referencedRelation: "products"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "sale_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "storefront_products"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "sale_items_sale_id_fkey"
       columns: ["sale_id"]
 isOneToOne: false
@@ -463,14 +603,14 @@ isOneToOne: false
                   ]
                 },"sales": {
                   Row: {
-                    "billing_mode": Database["public"]['Enums']["billing_mode"],"cash_session_id": string | null,"cashier_id": string,"change_total": number,"con_factura": boolean,"created_at": string,"customer_doc_number": string | null,"customer_doc_type": string | null,"customer_id": string | null,"customer_name": string | null,"discount_total": number,"id": string,"idempotency_key": string,"monto_iva": number,"monto_neto": number,"monto_total": number,"notes": string | null,"paid_total": number,"receipt_number": string,"status": Database["public"]['Enums']["sale_status"],"subtotal": number,"tipo_comprobante": Database["public"]['Enums']["comprobante_type"],"total": number,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
+                    "billing_mode": Database["public"]['Enums']["billing_mode"],"cash_session_id": string | null,"cashier_id": string,"change_total": number,"channel": Database["public"]['Enums']["sale_channel"],"con_factura": boolean,"created_at": string,"customer_doc_number": string | null,"customer_doc_type": string | null,"customer_id": string | null,"customer_name": string | null,"discount_total": number,"id": string,"idempotency_key": string,"monto_iva": number,"monto_neto": number,"monto_total": number,"notes": string | null,"paid_total": number,"receipt_number": string,"status": Database["public"]['Enums']["sale_status"],"subtotal": number,"tipo_comprobante": Database["public"]['Enums']["comprobante_type"],"total": number,"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "billing_mode"?: Database["public"]['Enums']["billing_mode"],"cash_session_id"?: string | null,"cashier_id": string,"change_total"?: number,"con_factura"?: boolean,"created_at"?: string,"customer_doc_number"?: string | null,"customer_doc_type"?: string | null,"customer_id"?: string | null,"customer_name"?: string | null,"discount_total"?: number,"id"?: string,"idempotency_key": string,"monto_iva"?: number,"monto_neto"?: number,"monto_total"?: number,"notes"?: string | null,"paid_total"?: number,"receipt_number": string,"status"?: Database["public"]['Enums']["sale_status"],"subtotal"?: number,"tipo_comprobante"?: Database["public"]['Enums']["comprobante_type"],"total"?: number,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                    "billing_mode"?: Database["public"]['Enums']["billing_mode"],"cash_session_id"?: string | null,"cashier_id": string,"change_total"?: number,"channel"?: Database["public"]['Enums']["sale_channel"],"con_factura"?: boolean,"created_at"?: string,"customer_doc_number"?: string | null,"customer_doc_type"?: string | null,"customer_id"?: string | null,"customer_name"?: string | null,"discount_total"?: number,"id"?: string,"idempotency_key": string,"monto_iva"?: number,"monto_neto"?: number,"monto_total"?: number,"notes"?: string | null,"paid_total"?: number,"receipt_number": string,"status"?: Database["public"]['Enums']["sale_status"],"subtotal"?: number,"tipo_comprobante"?: Database["public"]['Enums']["comprobante_type"],"total"?: number,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Update: {
-                    "billing_mode"?: Database["public"]['Enums']["billing_mode"],"cash_session_id"?: string | null,"cashier_id"?: string,"change_total"?: number,"con_factura"?: boolean,"created_at"?: string,"customer_doc_number"?: string | null,"customer_doc_type"?: string | null,"customer_id"?: string | null,"customer_name"?: string | null,"discount_total"?: number,"id"?: string,"idempotency_key"?: string,"monto_iva"?: number,"monto_neto"?: number,"monto_total"?: number,"notes"?: string | null,"paid_total"?: number,"receipt_number"?: string,"status"?: Database["public"]['Enums']["sale_status"],"subtotal"?: number,"tipo_comprobante"?: Database["public"]['Enums']["comprobante_type"],"total"?: number,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
+                    "billing_mode"?: Database["public"]['Enums']["billing_mode"],"cash_session_id"?: string | null,"cashier_id"?: string,"change_total"?: number,"channel"?: Database["public"]['Enums']["sale_channel"],"con_factura"?: boolean,"created_at"?: string,"customer_doc_number"?: string | null,"customer_doc_type"?: string | null,"customer_id"?: string | null,"customer_name"?: string | null,"discount_total"?: number,"id"?: string,"idempotency_key"?: string,"monto_iva"?: number,"monto_neto"?: number,"monto_total"?: number,"notes"?: string | null,"paid_total"?: number,"receipt_number"?: string,"status"?: Database["public"]['Enums']["sale_status"],"subtotal"?: number,"tipo_comprobante"?: Database["public"]['Enums']["comprobante_type"],"total"?: number,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -643,6 +783,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "products"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_count_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "storefront_products"
+      referencedColumns: ["id"]
     }
                   ]
                 },"stock_counts": {
@@ -671,6 +817,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"stock_reservations": {
+                  Row: {
+                    "created_at": string,"id": string,"order_id": string,"product_id": string,"quantity": number,"released_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"order_id": string,"product_id": string,"quantity": number,"released_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"order_id"?: string,"product_id"?: string,"quantity"?: number,"released_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_reservations_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_reservations_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "stock_reservations_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "storefront_products"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"store_settings": {
                   Row: {
                     "address": string | null,"allow_negative_stock": boolean,"billing_mode": Database["public"]['Enums']["billing_mode"],"created_at": string,"currency": string,"email": string | null,"id": boolean,"iva_rate": number,"legal_name": string | null,"manager_discount_limit": number,"metodo_valuacion_inventario": string,"phone": string | null,"receipt_footer": string | null,"siat_environment": Database["public"]['Enums']["siat_environment"],"store_name": string,"tax_id": string | null,"timezone": string,"tipo_comprobante_default": Database["public"]['Enums']["comprobante_type"],"updated_at": string,"updated_by": string | null
@@ -690,6 +868,20 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"storefront_settings": {
+                  Row: {
+                    "key": string,"updated_at": string,"value": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "key": string,"updated_at"?: string,"value": NonNullable<Json>
+                  }
+                  Update: {
+                    "key"?: string,"updated_at"?: string,"value"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    
                   ]
                 },"suppliers": {
                   Row: {
@@ -722,7 +914,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "storefront_products": {
+                  Row: {
+                    "allows_fraction": boolean,"available_qty": number | null,"brand_name": string | null,"category_name": string | null,"description": string | null,"id": string,"image_blob_url": string | null,"name": string,"sale_price": number,"sku": string,"unit_abbreviation": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
             "adjust_inventory_stock":
@@ -810,6 +1010,15 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"convert_order_to_sale":
+{ Args: { "p_order_id": string }; Returns: string
+                           },
+"create_order":
+{ Args: { "p_idempotency_key": string,"p_payload": Json }; Returns: Json
+                           },
+"create_proof_upload":
+{ Args: { "p_public_token": string }; Returns: Json
+                           },
 "create_purchase_order":
 { Args: { "p_items": Json,"p_notes": string,"p_supplier_id": string,"p_supplier_reference": string }; Returns: string
                            },
@@ -818,6 +1027,9 @@ isOneToOne: false
                            },
 "current_user_role":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["app_role"]
+                           },
+"get_order":
+{ Args: { "p_public_token": string }; Returns: Json
                            },
 "open_cash_session":
 { Args: { "p_notes"?: string,"p_opening_float": number }; Returns: {
@@ -891,6 +1103,9 @@ isOneToOne: false
 "save_stock_count_items":
 { Args: { "p_count_id": string,"p_items": Json }; Returns: undefined
                            },
+"submit_payment_proof":
+{ Args: { "p_path": string,"p_public_token": string }; Returns: Json
+                           },
 "submit_purchase_order":
 { Args: { "p_order_id": string }; Returns: {
               "cancel_reason": string | null,
@@ -920,7 +1135,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "ADMIN"|"MANAGER"|"CASHIER"|"INVENTORY_CLERK","billing_mode": "INTERNAL_ONLY"|"SIAT","cash_movement_type": "IN"|"OUT"|"SALE"|"REFUND","cash_session_status": "OPEN"|"CLOSED","comprobante_type": "NOTA_VENTA_INTERNA"|"FACTURA_SIAT","inventory_movement_type": "OPENING"|"PURCHASE"|"SALE"|"RETURN"|"ADJUSTMENT"|"DAMAGE"|"REVERSAL","payment_method": "CASH"|"CARD"|"QR"|"TRANSFER","po_status": "DRAFT"|"SUBMITTED"|"PARTIAL"|"RECEIVED"|"CANCELLED","sale_status": "COMPLETED"|"VOIDED","siat_environment": "TEST"|"PRODUCTION","stock_count_status": "DRAFT"|"CONFIRMED"|"CANCELLED"
+            "app_role": "ADMIN"|"MANAGER"|"CASHIER"|"INVENTORY_CLERK","billing_mode": "INTERNAL_ONLY"|"SIAT","cash_movement_type": "IN"|"OUT"|"SALE"|"REFUND","cash_session_status": "OPEN"|"CLOSED","comprobante_type": "NOTA_VENTA_INTERNA"|"FACTURA_SIAT","inventory_movement_type": "OPENING"|"PURCHASE"|"SALE"|"RETURN"|"ADJUSTMENT"|"DAMAGE"|"REVERSAL","payment_method": "CASH"|"CARD"|"QR"|"TRANSFER","po_status": "DRAFT"|"SUBMITTED"|"PARTIAL"|"RECEIVED"|"CANCELLED","sale_channel": "POS"|"ONLINE","sale_status": "COMPLETED"|"VOIDED","siat_environment": "TEST"|"PRODUCTION","stock_count_status": "DRAFT"|"CONFIRMED"|"CANCELLED"
           }
           CompositeTypes: {
             [_ in never]: never

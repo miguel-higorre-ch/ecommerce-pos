@@ -5,7 +5,7 @@ import { signIn } from './support/auth'
 test('signs in and completes a cash sale end to end', async ({ page }) => {
   await signIn(page)
 
-  await page.getByRole('link', { name: 'Punto de venta' }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Punto de venta', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Punto de venta' })).toBeVisible()
 
   // Add a seeded product with stock (HER-001, Martillo de uña 16 oz, Bs 219).
@@ -29,7 +29,7 @@ test('signs in and completes a cash sale end to end', async ({ page }) => {
 test('shows the CPP and kardex costs in inventory', async ({ page }) => {
   await signIn(page)
 
-  await page.getByRole('link', { name: 'Inventario' }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Inventario', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Inventario' })).toBeVisible()
 
   await page.getByRole('link', { name: 'Martillo de uña 16 oz' }).click()
