@@ -27,6 +27,8 @@ import { ReceiptPage } from '@/features/sales/ReceiptPage'
 import { SalesPage } from '@/features/sales/SalesPage'
 import { ReportsPage } from '@/features/reports/ReportsPage'
 import { AdminPage } from '@/features/admin/AdminPage'
+import { OnlineOrdersPage } from '@/features/orders/OnlineOrdersPage'
+import { OrderDetailPage } from '@/features/orders/OrderDetailPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { ForbiddenPage } from '@/pages/ForbiddenPage'
 import { LoginPage } from '@/pages/LoginPage'
@@ -129,6 +131,22 @@ const routes = [
             element: (
               <RequireCapability capability="sales.view">
                 <SalesPage />
+              </RequireCapability>
+            ),
+          },
+          {
+            path: 'orders',
+            element: (
+              <RequireCapability capability="orders.view">
+                <OnlineOrdersPage />
+              </RequireCapability>
+            ),
+          },
+          {
+            path: 'orders/:orderId',
+            element: (
+              <RequireCapability capability="orders.view">
+                <OrderDetailPage />
               </RequireCapability>
             ),
           },

@@ -42,6 +42,12 @@ const NAV_ITEMS: NavItem[] = [
     visible: (role) => can(role, 'sales.view'),
   },
   {
+    to: '/orders',
+    labelKey: 'nav.orders',
+    icon: receiptIcon,
+    visible: (role) => can(role, 'orders.view'),
+  },
+  {
     to: '/products',
     labelKey: 'nav.products',
     icon: boxIcon,

@@ -3,25 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
+  "public": {
           Tables: {
             "audit_logs": {
                   Row: {
@@ -914,7 +896,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            "storefront_products": {
+            "storefront_checkout_settings": {
+                  Row: {
+                    "payment_methods_enabled": Json | null,"pickup_address": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+
+                  ]
+                },"storefront_products": {
                   Row: {
                     "allows_fraction": boolean,"available_qty": number | null,"brand_name": string | null,"category_name": string | null,"description": string | null,"id": string,"image_blob_url": string | null,"name": string,"sale_price": number,"sku": string,"unit_abbreviation": string
                   }
@@ -949,6 +939,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"cancel_order":
+{ Args: { "p_order_id": string,"p_reason": string }; Returns: undefined
+                           },
 "cancel_purchase_order":
 { Args: { "p_order_id": string,"p_reason": string }; Returns: {
               "cancel_reason": string | null,
@@ -1013,9 +1006,6 @@ isOneToOne: false
 "convert_order_to_sale":
 { Args: { "p_order_id": string }; Returns: string
                            },
-"cancel_order":
-{ Args: { "p_order_id": string,"p_reason": string }; Returns: undefined
-                           },
 "create_order":
 { Args: { "p_idempotency_key": string,"p_payload": Json }; Returns: Json
                            },
@@ -1064,9 +1054,6 @@ isOneToOne: false
 "post_sale":
 { Args: { "p_customer_id"?: string,"p_discount_total"?: number,"p_idempotency_key": string,"p_items": Json,"p_notes"?: string,"p_payments": Json }; Returns: string
                            },
-"review_payment":
-{ Args: { "p_approve": boolean,"p_order_id": string,"p_reason"?: string | null }; Returns: string | null
-                           },
 "receive_purchase_order":
 { Args: { "p_idempotency_key": string,"p_items": Json,"p_notes"?: string,"p_order_id": string,"p_supplier_reference"?: string }; Returns: string
                            },
@@ -1112,6 +1099,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"review_payment":
+{ Args: { "p_approve": boolean,"p_order_id": string,"p_reason"?: string }; Returns: string
+                           },
 "save_stock_count_items":
 { Args: { "p_count_id": string,"p_items": Json }; Returns: undefined
                            },
@@ -1142,11 +1132,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
-"update_purchase_order":
-{ Args: { "p_items": Json,"p_notes": string,"p_order_id": string,"p_supplier_id": string,"p_supplier_reference": string }; Returns: string
-                           },
 "update_fulfillment":
 { Args: { "p_new_status": string,"p_order_id": string }; Returns: undefined
+                           },
+"update_purchase_order":
+{ Args: { "p_items": Json,"p_notes": string,"p_order_id": string,"p_supplier_id": string,"p_supplier_reference": string }; Returns: string
                            }
           }
           Enums: {
@@ -1264,13 +1254,9 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "graphql_public": {
+  "public": {
           Enums: {
-            
-          }
-        },"public": {
-          Enums: {
-            "app_role": ["ADMIN", "MANAGER", "CASHIER", "INVENTORY_CLERK"],"billing_mode": ["INTERNAL_ONLY", "SIAT"],"cash_movement_type": ["IN", "OUT", "SALE", "REFUND"],"cash_session_status": ["OPEN", "CLOSED"],"comprobante_type": ["NOTA_VENTA_INTERNA", "FACTURA_SIAT"],"inventory_movement_type": ["OPENING", "PURCHASE", "SALE", "RETURN", "ADJUSTMENT", "DAMAGE", "REVERSAL"],"payment_method": ["CASH", "CARD", "QR", "TRANSFER"],"po_status": ["DRAFT", "SUBMITTED", "PARTIAL", "RECEIVED", "CANCELLED"],"sale_status": ["COMPLETED", "VOIDED"],"siat_environment": ["TEST", "PRODUCTION"],"stock_count_status": ["DRAFT", "CONFIRMED", "CANCELLED"]
+            "app_role": ["ADMIN", "MANAGER", "CASHIER", "INVENTORY_CLERK"],"billing_mode": ["INTERNAL_ONLY", "SIAT"],"cash_movement_type": ["IN", "OUT", "SALE", "REFUND"],"cash_session_status": ["OPEN", "CLOSED"],"comprobante_type": ["NOTA_VENTA_INTERNA", "FACTURA_SIAT"],"inventory_movement_type": ["OPENING", "PURCHASE", "SALE", "RETURN", "ADJUSTMENT", "DAMAGE", "REVERSAL"],"payment_method": ["CASH", "CARD", "QR", "TRANSFER"],"po_status": ["DRAFT", "SUBMITTED", "PARTIAL", "RECEIVED", "CANCELLED"],"sale_channel": ["POS", "ONLINE"],"sale_status": ["COMPLETED", "VOIDED"],"siat_environment": ["TEST", "PRODUCTION"],"stock_count_status": ["DRAFT", "CONFIRMED", "CANCELLED"]
           }
         }
 } as const

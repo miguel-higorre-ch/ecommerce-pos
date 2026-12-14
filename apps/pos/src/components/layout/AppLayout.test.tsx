@@ -60,4 +60,23 @@ describe('AppLayout', () => {
 
     expect(sidebar).toHaveClass('md:flex')
   })
+
+  it('shows online orders only to operational staff', () => {
+    mockUseAuth.mockReturnValue({
+      role: 'CASHIER',
+      profile: { full_name: 'Carlos Cajero', email: 'cashier@example.com' },
+      signOut: vi.fn().mockResolvedValue(undefined),
+    })
+    const { unmount } = renderLayout()
+    expect(screen.getAllByRole('link', { name: 'Pedidos online' })).toHaveLength(2)
+    unmount()
+
+    mockUseAuth.mockReturnValue({
+      role: 'INVENTORY_CLERK',
+      profile: { full_name: 'Iván Inventario', email: 'inventory@example.com' },
+      signOut: vi.fn().mockResolvedValue(undefined),
+    })
+    renderLayout()
+    expect(screen.queryByRole('link', { name: 'Pedidos online' })).not.toBeInTheDocument()
+  })
 })

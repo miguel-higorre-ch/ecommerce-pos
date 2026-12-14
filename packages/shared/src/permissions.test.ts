@@ -24,6 +24,13 @@ describe('permissions', () => {
     expect(can('INVENTORY_CLERK', 'catalog.reference')).toBe(false)
     expect(can('CASHIER', 'catalog.reference')).toBe(false)
   })
+
+  it('limits online orders to operational staff', () => {
+    expect(can('ADMIN', 'orders.view')).toBe(true)
+    expect(can('MANAGER', 'orders.view')).toBe(true)
+    expect(can('CASHIER', 'orders.view')).toBe(true)
+    expect(can('INVENTORY_CLERK', 'orders.view')).toBe(false)
+  })
 })
 
 describe('roles', () => {

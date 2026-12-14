@@ -22,6 +22,7 @@ export const CAPABILITIES = [
   'sales.view',
   'sales.void',
   'sales.refund',
+  'orders.view',
   'cash.openClose',
   'cash.movements',
   'cash.review',
@@ -74,6 +75,8 @@ export const PERMISSIONS: Record<Capability, readonly Role[]> = {
   'sales.view': ['ADMIN', 'MANAGER'],
   'sales.void': ['ADMIN', 'MANAGER'],
   'sales.refund': ['ADMIN', 'MANAGER'],
+
+  'orders.view': ['ADMIN', 'MANAGER', 'CASHIER'],
 
   'cash.openClose': ['ADMIN', 'MANAGER', 'CASHIER'],
   'cash.movements': ['ADMIN', 'MANAGER', 'CASHIER'],
