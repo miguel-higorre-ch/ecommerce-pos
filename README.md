@@ -35,8 +35,8 @@ store-ops/
 
 ```bash
 npm install
-npm run supabase:start       # starts local Supabase (Docker)
-npm run db:reset             # applies migrations + seed
+npm run supabase:start       # starts local Supabase (Docker) and resets the database
+npm run db:reset             # applies migrations + seed without starting Supabase
 npm run types:gen            # generates TypeScript types from the DB
 cp apps/pos/.env.example apps/pos/.env.local
 npm run dev
@@ -63,9 +63,20 @@ Never put the service-role key in the frontend. It belongs only in server-side e
 | `npm run typecheck`                        | Type-check all workspaces                |
 | `npm run test`                             | Run unit tests (Vitest)                  |
 | `npm run test:e2e`                         | Run Playwright tests                     |
-| `npm run supabase:start` / `supabase:stop` | Manage local Supabase                    |
+| `npm run supabase:start` / `supabase:stop` | Start/reset or stop local Supabase       |
 | `npm run db:reset`                         | Apply migrations + seed locally          |
 | `npm run types:gen`                        | Generate DB types into `packages/shared` |
+
+## Local demo accounts
+
+After `supabase db reset`, the local seed creates these accounts for manual testing (password `password123`):
+
+| Email                 | Role      |
+| --------------------- | --------- |
+| `owner@example.com`   | `ADMIN`   |
+| `cashier@example.com` | `CASHIER` |
+
+They are the same defaults used by the Playwright setup in `e2e/support/accounts.ts`. These credentials are **local development only**; never reuse them in a deployed environment.
 
 ## First administrator
 

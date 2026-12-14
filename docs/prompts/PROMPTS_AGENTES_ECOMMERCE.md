@@ -209,14 +209,14 @@ Tarea: listado desde storefront_products con paginación, búsqueda por texto, f
 Aceptación: pruebas de componentes para búsqueda, filtro y producto agotado; sin N+1 de consultas; funciona bien en móvil.
 ```
 
-#### P1-11 — Carrito (F1-14)
+#### P1-11 — Carrito (F1-14) falta
 ```
 Objetivo: carrito confiable en el cliente.
 Tarea: estado de carrito persistido localmente (versionado del esquema guardado), agregar/quitar/cambiar cantidad, respeta unidad y fracciones, valida contra available_qty al cargar y revalida al ir a checkout, muestra totales estimados con la lógica de packages/shared y deja claro que el total final lo confirma el servidor.
 Aceptación: pruebas unitarias del cálculo y de la persistencia; si un producto deja de estar disponible o cambia de precio, el carrito lo notifica sin perder el resto.
 ```
 
-#### P1-12 — Checkout invitado (F1-15)
+#### P1-12 — Checkout invitado (F1-15) ejecutado
 ```
 Objetivo: crear el pedido desde la tienda.
 Lee primero: contrato de create_order documentado en el plan.
@@ -242,7 +242,7 @@ Tarea: en apps/pos agrega la sección "Pedidos online" con lista, filtros por pa
 Aceptación: un pedido nuevo aparece sin recargar; usuarios sin rol staff no ven la sección; sin fugas de suscripciones (prueba de montaje/desmontaje).
 ```
 
-#### P1-15 — Detalle y acciones del pedido (F1-19, F1-20, F1-21, F1-22)
+#### P1-15 — Detalle y acciones del pedido (F1-19, F1-20, F1-21, F1-22) ejecutado
 ```
 Objetivo: operar un pedido de punta a punta.
 Tarea: vista de detalle con ítems, datos del cliente, comprobante vía URL firmada temporal, monto esperado destacado y acciones: Aprobar, Rechazar (motivo obligatorio), Cobrado en tienda, y cambios de cumplimiento (preparando, listo para retiro, enviado, completado, cancelar). Confirmaciones en acciones destructivas, botones deshabilitados según el estado permitido, manejo de errores de las RPC y enlace wa.me prellenado con mensaje por estado.
