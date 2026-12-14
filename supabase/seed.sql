@@ -10,6 +10,134 @@
 --
 -- The data below is idempotent so `supabase db reset` can run repeatedly.
 
+-- ---------------------------------------------------------------------------
+-- Local demo accounts (LOCAL DEVELOPMENT ONLY).
+--
+--   owner@example.com    / password123  -> ADMIN
+--   cashier@example.com  / password123  -> CASHIER
+--
+-- Inserted directly into auth.users so password login works right after
+-- `supabase db reset`. The same credentials are the Playwright defaults in
+-- `e2e/support/accounts.ts`. Never reuse these accounts outside local dev.
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id,
+  id,
+  aud,
+  role,
+  email,
+  encrypted_password,
+  email_confirmed_at,
+  raw_app_meta_data,
+  raw_user_meta_data,
+  confirmation_token,
+  recovery_token,
+  email_change,
+  email_change_token_new,
+  email_change_token_current,
+  phone_change,
+  phone_change_token,
+  reauthentication_token,
+  created_at,
+  updated_at
+)
+values
+  (
+    '00000000-0000-0000-0000-000000000000',
+    'd0000000-0000-4000-8000-000000000001',
+    'authenticated',
+    'authenticated',
+    'owner@example.com',
+    extensions.crypt('password123', extensions.gen_salt('bf')),
+    now(),
+    '{"provider":"email","providers":["email"]}'::jsonb,
+    '{"full_name":"Owner Demo"}'::jsonb,
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    now(),
+    now()
+  ),
+  (
+    '00000000-0000-0000-0000-000000000000',
+    'd0000000-0000-4000-8000-000000000002',
+    'authenticated',
+    'authenticated',
+    'cashier@example.com',
+    extensions.crypt('password123', extensions.gen_salt('bf')),
+    now(),
+    '{"provider":"email","providers":["email"]}'::jsonb,
+    '{"full_name":"Cajero Demo"}'::jsonb,
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    now(),
+    now()
+  )
+on conflict (id) do update
+set
+  encrypted_password = excluded.encrypted_password,
+  email_confirmed_at = excluded.email_confirmed_at,
+  raw_app_meta_data = excluded.raw_app_meta_data,
+  raw_user_meta_data = excluded.raw_user_meta_data,
+  confirmation_token = excluded.confirmation_token,
+  recovery_token = excluded.recovery_token,
+  email_change = excluded.email_change,
+  email_change_token_new = excluded.email_change_token_new,
+  email_change_token_current = excluded.email_change_token_current,
+  phone_change = excluded.phone_change,
+  phone_change_token = excluded.phone_change_token,
+  reauthentication_token = excluded.reauthentication_token,
+  updated_at = now();
+
+insert into auth.identities (
+  provider_id,
+  user_id,
+  identity_data,
+  provider,
+  last_sign_in_at,
+  created_at,
+  updated_at
+)
+values
+  (
+    'd0000000-0000-4000-8000-000000000001',
+    'd0000000-0000-4000-8000-000000000001',
+    '{"sub":"d0000000-0000-4000-8000-000000000001","email":"owner@example.com","email_verified":true,"phone_verified":false}'::jsonb,
+    'email',
+    now(),
+    now(),
+    now()
+  ),
+  (
+    'd0000000-0000-4000-8000-000000000002',
+    'd0000000-0000-4000-8000-000000000002',
+    '{"sub":"d0000000-0000-4000-8000-000000000002","email":"cashier@example.com","email_verified":true,"phone_verified":false}'::jsonb,
+    'email',
+    now(),
+    now(),
+    now()
+  )
+on conflict (provider_id, provider) do nothing;
+
+update public.profiles
+set role = 'ADMIN', full_name = 'Owner Demo', is_active = true
+where id = 'd0000000-0000-4000-8000-000000000001';
+
+update public.profiles
+set role = 'CASHIER', full_name = 'Cajero Demo', is_active = true
+where id = 'd0000000-0000-4000-8000-000000000002';
+
 insert into public.categories (name)
 values
   ('Herramientas'),
@@ -57,7 +185,8 @@ insert into public.products (
   cost_price,
   sale_price,
   minimum_stock,
-  is_active
+  is_active,
+  is_published
 )
 values
   (
@@ -71,6 +200,7 @@ values
     145.00,
     219.00,
     3,
+    true,
     true
   ),
   (
@@ -84,6 +214,7 @@ values
     89.00,
     139.00,
     5,
+    true,
     true
   ),
   (
@@ -97,6 +228,7 @@ values
     42.00,
     69.00,
     10,
+    true,
     true
   ),
   (
@@ -110,6 +242,7 @@ values
     38.00,
     65.00,
     12,
+    true,
     true
   ),
   (
@@ -123,6 +256,7 @@ values
     420.00,
     599.00,
     2,
+    true,
     true
   ),
   (
@@ -136,9 +270,11 @@ values
     55.00,
     89.00,
     4,
+    true,
     true
   )
-on conflict (sku) do nothing;
+on conflict (sku) do update
+set is_published = true;
 
 insert into public.suppliers (name, contact_name, phone, email, address, tax_id, notes)
 values
