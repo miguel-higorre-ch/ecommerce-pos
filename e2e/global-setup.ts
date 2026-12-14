@@ -1,13 +1,17 @@
 import { request, type APIRequestContext } from '@playwright/test'
 import { ADMIN, CASHIER } from './support/accounts'
 
-const SUPABASE_URL = process.env.E2E_SUPABASE_URL ?? 'http://127.0.0.1:54321'
+export const SUPABASE_URL = process.env.E2E_SUPABASE_URL ?? 'http://127.0.0.1:54321'
 
-// Local Supabase CLI service-role key. Override with E2E_SERVICE_ROLE_KEY when
-// pointing the suite at another stack.
-const SERVICE_ROLE_KEY =
+// Local Supabase CLI keys. Override with environment variables when pointing
+// the suite at another stack.
+export const SERVICE_ROLE_KEY =
   process.env.E2E_SERVICE_ROLE_KEY ??
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU'
+
+export const ANON_KEY =
+  process.env.E2E_ANON_KEY ??
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0'
 
 // Seeded product used by the POS flow; the suite keeps enough stock on hand so
 // repeated runs never exhaust it.
