@@ -15,8 +15,10 @@ Migrations, RLS policies, and transactional workflows must be applied and tested
 - Set environment variables per branch in the Amplify console:
   - `VITE_SUPABASE_URL`
   - `VITE_SUPABASE_ANON_KEY`
+  - `VITE_CAPTCHA_PROVIDER` (`turnstile` or `hcaptcha`)
+  - `VITE_CAPTCHA_SITE_KEY` (public site key; the secret stays in Lambda)
   - Optional `VITE_API_BASE_URL` only if the API is not same-origin.
-- Never place the Supabase service-role key, AWS credentials, or SIAT certificates in Amplify variables; those are server-only.
+- Never place the Supabase service-role key, captcha secret, AWS credentials, or SIAT certificates in Amplify variables; those are server-only.
 - Configure Amplify rewrites (app-level settings):
 
 | Source | Target | Purpose |
@@ -30,9 +32,12 @@ Migrations, RLS policies, and transactional workflows must be applied and tested
 - Amplify deployments are immutable: retain previous successful builds for rollback.
 
 ## 3. Transactional API deployment (AWS SAM)
-- Source lives in `api/`; `serverless/template.yaml` (AWS SAM) defines the HTTP API, Lambda function, routes, IAM role, log group, and alarms.
-- Lambda runtime: Node.js 20 or 22. Environment variables: `SUPABASE_URL`, `SUPABASE_ANON_KEY`; no service-role key unless a specific server-only use case is approved.
-- API Gateway routes mirror the SDD (`POST /sales`, later receiving/cash/returns).
+- Source lives in `api/`; `serverless/template.yaml` (AWS SAM) defines the HTTP API, Lambda functions, routes, IAM role, log groups, and alarms.
+- Lambda runtime: Node.js 20 or 22.
+  - `SalesFunction`: `SUPABASE_URL`, `SUPABASE_ANON_KEY`.
+  - `OrdersFunction`: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CAPTCHA_PROVIDER`, `CAPTCHA_SECRET`, `ORDER_RATE_LIMIT_IP`, `ORDER_RATE_LIMIT_PHONE`, `ORDER_RATE_LIMIT_WINDOW_SECONDS`.
+  - The service-role key is approved only for the orders handler (F1-23); it is never placed in the browser bundle. `anon`/`authenticated` no longer have `EXECUTE` on `create_order` (see `docs/implementation/F1-23-orders-endpoint.md`).
+- API Gateway routes mirror the SDD (`POST /sales`, `POST /orders`, later receiving/cash/returns).
 - The Vercel-style handler is adapted to the API Gateway v2 event/response contract (or wrapped with a serverless adapter). Response shape and status codes stay identical to the current API.
 - Deploy from GitHub Actions using an OIDC-assumed AWS role — no long-lived access keys:
   - `sam build`
@@ -61,9 +66,10 @@ Migrations, RLS policies, and transactional workflows must be applied and tested
 - [ ] Migration reviewed
 - [ ] Migration and RLS tests passed on local Supabase
 - [ ] Backup/export verified
-- [ ] Amplify environment variables confirmed per branch
+- [ ] Amplify environment variables confirmed per branch (Supabase, captcha site key)
 - [ ] Amplify rewrite rules verified (`/api/*` proxy + SPA fallback)
-- [ ] API Gateway stage and Lambda environment confirmed
+- [ ] API Gateway stage and Lambda environment confirmed (including captcha secret and rate-limit values)
+- [ ] `create_order` is executable only by `service_role`; the orders endpoint returns 201/400/403/429 in smoke tests
 - [ ] CloudWatch alarms and log retention configured
 - [ ] AWS Budgets alarm configured ($0.01 actual-cost alert) and free-tier usage alerts enabled
 - [ ] Secrets not in client bundle or repository

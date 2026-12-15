@@ -1003,6 +1003,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"consume_order_rate_limit":
+{ Args: { "p_bucket": string,"p_limit": number,"p_window_seconds": number }; Returns: Json
+                           },
 "convert_order_to_sale":
 { Args: { "p_order_id": string }; Returns: string
                            },

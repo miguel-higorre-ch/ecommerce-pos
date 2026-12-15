@@ -62,6 +62,22 @@ const apiMock = vi.hoisted(() => ({
 
 vi.mock('../../features/checkout/api', () => apiMock)
 
+vi.mock('../../features/checkout/CaptchaField', () => ({
+  default: ({ error, onChange }: { error?: string; onChange: (token: string) => void }) => (
+    <div>
+      <label>
+        <input
+          type="checkbox"
+          aria-label="No soy un robot"
+          onChange={(event) => onChange(event.target.checked ? 'test-captcha-token' : '')}
+        />
+        No soy un robot
+      </label>
+      {error ? <p role="alert">{error}</p> : null}
+    </div>
+  ),
+}))
+
 const product: StorefrontProduct = {
   id: 'prod-1',
   name: 'Martillo',

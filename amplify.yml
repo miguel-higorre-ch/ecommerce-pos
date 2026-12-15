@@ -4,7 +4,7 @@
 #   VITE_SUPABASE_URL
 #   VITE_SUPABASE_ANON_KEY
 # Rewrite rules are configured in the Amplify app (see docs/implementation/Deployment-and-Rollback-Plan.md):
-#   /api/*      -> API Gateway HTTP API stage
+#   /api/*      -> API Gateway HTTP API stage (POST /sales, POST /orders)
 #   everything else -> /index.html (SPA fallback)
 # Zero-cost policy: build on merge to main; create preview branches on demand so the
 # ~1,000 free build minutes/month are not exhausted. Default *.amplifyapp.com domain.

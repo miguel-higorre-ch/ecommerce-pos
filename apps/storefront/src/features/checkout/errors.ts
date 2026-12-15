@@ -6,6 +6,8 @@ export type CheckoutErrorCode =
   | 'product_unavailable'
   | 'payment_method'
   | 'validation'
+  | 'captcha'
+  | 'rate_limited'
   | 'network'
   | 'unknown'
 

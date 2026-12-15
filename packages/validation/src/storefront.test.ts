@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { checkoutFormSchema } from './storefront'
+import {
+  checkoutFormSchema,
+  createOrderPayloadSchema,
+  createOrderRequestSchema,
+  MAX_ORDER_ITEMS,
+} from './storefront'
 
 const validPickup = {
   customer_name: 'Ana Pérez',
@@ -122,6 +127,121 @@ describe('checkoutFormSchema', () => {
     const result = checkoutFormSchema.safeParse({
       ...validPickup,
       customer_phone: '123',
+    })
+
+    expect(result.success).toBe(false)
+  })
+})
+
+const validOrderPayload = {
+  customer_name: 'Ana Pérez',
+  customer_phone: '71234567',
+  customer_email: '',
+  delivery_method: 'pickup' as const,
+  delivery_address: '',
+  doc_type: '' as const,
+  doc_number: '',
+  legal_name: '',
+  payment_method: 'manual_qr',
+  items: [{ product_id: '11111111-1111-4111-8111-111111111111', quantity: 1 }],
+}
+
+describe('createOrderPayloadSchema', () => {
+  it('accepts a valid order payload for the orders endpoint', () => {
+    expect(createOrderPayloadSchema.safeParse(validOrderPayload).success).toBe(true)
+  })
+
+  it('accepts the minimal payload the storefront sends and normalizes empty optionals', () => {
+    const parsed = createOrderPayloadSchema.safeParse({
+      customer_name: 'Ana Pérez',
+      customer_phone: '71234567',
+      delivery_method: 'pickup',
+      payment_method: 'manual_qr',
+      items: [{ product_id: '11111111-1111-4111-8111-111111111111', quantity: 1 }],
+    })
+
+    expect(parsed.success).toBe(true)
+    if (!parsed.success) return
+    expect(parsed.data).toMatchObject({
+      customer_email: '',
+      delivery_address: '',
+      doc_type: '',
+      doc_number: '',
+      legal_name: '',
+    })
+  })
+
+  it('requires at least one item', () => {
+    const result = createOrderPayloadSchema.safeParse({ ...validOrderPayload, items: [] })
+
+    expect(result.success).toBe(false)
+    if (!result.success) expect(result.error.issues[0]?.path).toEqual(['items'])
+  })
+
+  it('rejects invalid product ids and non-positive quantities', () => {
+    const badProduct = createOrderPayloadSchema.safeParse({
+      ...validOrderPayload,
+      items: [{ product_id: 'not-a-uuid', quantity: 1 }],
+    })
+    const badQuantity = createOrderPayloadSchema.safeParse({
+      ...validOrderPayload,
+      items: [{ product_id: '11111111-1111-4111-8111-111111111111', quantity: 0 }],
+    })
+
+    expect(badProduct.success).toBe(false)
+    expect(badQuantity.success).toBe(false)
+  })
+
+  it('caps the number of items per order', () => {
+    const result = createOrderPayloadSchema.safeParse({
+      ...validOrderPayload,
+      items: Array.from({ length: MAX_ORDER_ITEMS + 1 }, (_, index) => ({
+        product_id: `11111111-1111-4111-8111-${String(index).padStart(12, '0')}`,
+        quantity: 1,
+      })),
+    })
+
+    expect(result.success).toBe(false)
+  })
+
+  it('keeps the delivery and fiscal consistency rules', () => {
+    const deliveryWithoutAddress = createOrderPayloadSchema.safeParse({
+      ...validOrderPayload,
+      delivery_method: 'delivery',
+    })
+    const loneDocumentType = createOrderPayloadSchema.safeParse({
+      ...validOrderPayload,
+      doc_type: 'CI',
+    })
+
+    expect(deliveryWithoutAddress.success).toBe(false)
+    expect(loneDocumentType.success).toBe(false)
+  })
+})
+
+describe('createOrderRequestSchema', () => {
+  const request = {
+    idempotencyKey: 'idem-key-00000001',
+    captchaToken: 'captcha-token',
+    payload: validOrderPayload,
+  }
+
+  it('accepts the endpoint request envelope', () => {
+    expect(createOrderRequestSchema.safeParse(request).success).toBe(true)
+  })
+
+  it('requires a captcha token and an idempotency key', () => {
+    const noCaptcha = createOrderRequestSchema.safeParse({ ...request, captchaToken: '' })
+    const noKey = createOrderRequestSchema.safeParse({ ...request, idempotencyKey: '' })
+
+    expect(noCaptcha.success).toBe(false)
+    expect(noKey.success).toBe(false)
+  })
+
+  it('rejects unexpected item shapes', () => {
+    const result = createOrderRequestSchema.safeParse({
+      ...request,
+      payload: { ...validOrderPayload, items: [{ product_id: 123, quantity: '1' }] },
     })
 
     expect(result.success).toBe(false)

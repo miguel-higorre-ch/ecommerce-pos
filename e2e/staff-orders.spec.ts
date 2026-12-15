@@ -1,7 +1,7 @@
 import { expect, request, test, type APIRequestContext, type APIResponse } from '@playwright/test'
 import { ADMIN } from './support/accounts'
 import { signIn } from './support/auth'
-import { ANON_KEY, SERVICE_ROLE_KEY, SUPABASE_URL } from './global-setup'
+import { SERVICE_ROLE_KEY, SUPABASE_URL } from './global-setup'
 
 const PRODUCT_SKU = 'PLO-001'
 const ORDER_QUANTITY = 2
@@ -12,16 +12,6 @@ async function serviceApi(): Promise<APIRequestContext> {
     extraHTTPHeaders: {
       apikey: SERVICE_ROLE_KEY,
       Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
-    },
-  })
-}
-
-async function anonApi(): Promise<APIRequestContext> {
-  return request.newContext({
-    baseURL: SUPABASE_URL,
-    extraHTTPHeaders: {
-      apikey: ANON_KEY,
-      Authorization: `Bearer ${ANON_KEY}`,
     },
   })
 }
@@ -46,7 +36,6 @@ async function expectJson<T>(response: APIResponse): Promise<T> {
 
 test('approves a submitted proof, creates the sale and decrements real stock', async ({ page }) => {
   const service = await serviceApi()
-  const anon = await anonApi()
 
   try {
     const products = await expectJson<Array<Product>>(
@@ -67,8 +56,10 @@ test('approves a submitted proof, creates the sale and decrements real stock', a
     const idempotencyKey = `e2e-order-detail-${Date.now()}-${Math.random()
       .toString(36)
       .slice(2, 8)}`
+    // create_order is service-role only from F1-23; this fixture runs with the
+    // local stack service key and never exercises the public storefront path.
     const created = await expectJson<{ order_number: number }>(
-      await anon.post('/rest/v1/rpc/create_order', {
+      await service.post('/rest/v1/rpc/create_order', {
         data: {
           p_payload: {
             customer_name: 'Cliente E2E Aprobación',
@@ -169,6 +160,5 @@ test('approves a submitted proof, creates the sale and decrements real stock', a
     expect(Number(balancesAfter[0]?.quantity_on_hand)).toBe(stockBefore - ORDER_QUANTITY)
   } finally {
     await service.dispose()
-    await anon.dispose()
   }
 })

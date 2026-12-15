@@ -134,7 +134,7 @@ repo/
 ```
 Cliente (storefront) ──► vista pública productos (lectura)
         │
-        ├──► RPC create_order  ──► orders + order_items + stock_reservations
+        ├──► POST /api/orders (Lambda: captcha + rate limit) ──► RPC create_order ──► orders + order_items + stock_reservations
         │
         ├──► RPC submit_payment_proof ──► order_payments (proof_submitted) + Storage
         │
@@ -375,7 +375,8 @@ Todas con `SECURITY DEFINER` y `set search_path = ''`; permisos explícitos (`re
 
 | RPC | Rol permitido | Función |
 |---|---|---|
-| `create_order(payload jsonb, idempotency_key text)` | anon | Transacción única: valida y **recalcula precios desde `products`**, bloquea filas de stock (`FOR UPDATE`), verifica disponibilidad, crea orden, ítems y reservas, fija `expires_at` (config `order_expiry_hours`). Si el `idempotency_key` ya existe, devuelve el pedido existente. Retorna `order_number`, `public_token`, `total`. |
+| `create_order(payload jsonb, idempotency_key text)` | `service_role` (solo Lambda, F1-23) | Transacción única: valida y **recalcula precios desde `products`**, bloquea filas de stock (`FOR UPDATE`), verifica disponibilidad, crea orden, ítems y reservas, fija `expires_at` (config `order_expiry_hours`). Si el `idempotency_key` ya existe, devuelve el pedido existente. Retorna `order_number`, `public_token`, `total`. |
+| `consume_order_rate_limit(p_bucket text, p_limit integer, p_window_seconds integer)` | `service_role` (solo Lambda, F1-23) | Consume un cupo de la ventana fija en `private.order_rate_limits` y devuelve `{allowed, retry_after_seconds}`. Buckets HMAC por IP y por teléfono. |
 | `get_order(public_token uuid)` | anon | Devuelve `jsonb` con solo datos seguros: `order_number`, estados, entrega, snapshots del cliente, montos, fechas, `is_expired`, `can_submit_proof`, `items` (con `product_id` público del catálogo, SKU, nombre, cantidad, precio y total de línea), último resumen de pago y `payment_instructions` desde `storefront_settings`. No expone `id`, `customer_id`, `sale_id`, `idempotency_key`, `public_token` ni IDs de pago. Token desconocido → `NULL`. |
 | `create_proof_upload(public_token uuid)` | anon | Solo pedidos pagables (`payment_status in ('pending','rejected')`, no vencidos, no cancelados, sin venta y sin pago en revisión): emite una ruta no adivinable `orders/<order_uuid>/<32 hex>` válida 30 min y devuelve `{bucket, path, upload_endpoint, expires_at}`. Una nueva llamada invalida la ruta anterior. Token desconocido o pedido no pagable → `NULL`. El navegador pide la URL firmada a Storage (`createSignedUploadUrl`); la política `anon_sign_payment_proofs` solo acepta rutas activas de `payment_proof_uploads`. |
 | `submit_payment_proof(public_token uuid, path text)` | anon | Bloquea el pedido, valida que `path` sea la ruta activa de ese pedido, la consume y crea o actualiza `order_payments` (`provider = 'manual_transfer'`, `amount = orders.total`) con `status = 'proof_submitted'`; luego `orders.payment_status → proof_submitted`. Token desconocido o pedido no pagable → `order_not_payable` (`P0001`); ruta inválida, vencida, invalidada o consumida → `proof_path_invalido` (`22023`). |
@@ -407,7 +408,7 @@ limit 10;
 ## 8. SEGURIDAD
 
 - **RLS activado** en `orders`, `order_items`, `stock_reservations`, `order_payments` y `storefront_settings`. El singleton `store_settings` existente conserva su RLS. El rol `anon` **sin acceso directo** a estas tablas.
-- `anon` solo: `select` sobre `storefront_products` y `execute` sobre `create_order`, `get_order`, `create_proof_upload`, `submit_payment_proof`.
+- `anon` solo: `select` sobre `storefront_products` y `execute` sobre `get_order`, `create_proof_upload`, `submit_payment_proof`. `create_order` y `consume_order_rate_limit` son exclusivos de `service_role` (Lambda, F1-23).
 - `payment_proof_uploads` es interna (sin grants a `anon`/`authenticated`) y el helper que evalúa la política de Storage vive en el esquema `private`, no expuesto por PostgREST.
 - Staff/admin: políticas según el esquema de roles existente del POS.
 - Storage: bucket **privado** para comprobantes; límite de tamaño y tipos (jpg/png/webp/pdf); el staff los ve con URL firmada temporal.
@@ -521,7 +522,7 @@ limit 10;
 #### Subfase 1.5 — Backend serverless y despliegue
 | ID | Tarea | Estado |
 |---|---|---|
-| F1-23 | Endpoint en la Lambda para: verificación de captcha y rate limiting de `create_order` (la tienda llama a `/api/*`). | `[ ]` |
+| F1-23 | Endpoint en la Lambda para: verificación de captcha y rate limiting de `create_order` (la tienda llama a `/api/*`). | `[x]` |
 | F1-24 | Configurar Amplify con **dos app roots** (`apps/pos` y `apps/storefront`), dominios separados y variables de entorno por app. | `[ ]` |
 | F1-25 | Pipeline CI: build/test solo de lo que cambió; migraciones aplicadas en staging antes de prod. | `[ ]` |
 
@@ -639,11 +640,11 @@ limit 10;
 | Fase | Estado | Gate | Responsable/Agente | Fecha |
 |---|---|---|---|---|
 | Fase 0 — Descubrimiento | `[~]` En curso (F0-01…F0-06 listas) | `[ ]` | Copilot | 2026-12-11 |
-| Fase 1 — MVP pagos manuales | `[~]` En curso (F1-02, F1-07…F1-10, F1-12…F1-16, F1-18…F1-22 listas) | `[ ]` | Codex | 2026-12-14 |
+| Fase 1 — MVP pagos manuales | `[~]` En curso (F1-02, F1-07…F1-10, F1-12…F1-16, F1-18…F1-23 listas) | `[ ]` | DeepSeek | 2026-12-15 |
 | Fase 2 — Operación y mejoras | `[ ]` Pendiente | `[ ]` | — | — |
 | Fase 3 — Pasarela + facturación | `[ ]` Pendiente (bloqueada por NIT) | `[ ]` | — | — |
 
-**Tarea actual:** F1-22 completada; F1-17 es la siguiente tarea pendiente de la subfase. F0-07/F0-08 siguen pendientes.
+**Tarea actual:** F1-23 completada; F1-17 es la siguiente tarea pendiente de la subfase. F0-07/F0-08 siguen pendientes.
 **Bloqueos conocidos:** NIT del cliente (afecta solo Fase 3).
 
 ---
@@ -674,6 +675,7 @@ limit 10;
 | 2026-12-13 | Copilot | F1-18 | Sección "Pedidos online" en el POS con ruta protegida por `orders.view`, navegación para ADMIN/MANAGER/CASHIER, lista con filtros de pago/entrega y búsqueda por número/cliente/teléfono, indicador de comprobante pendiente y suscripción Realtime a `orders` con invalidación, reconexión y limpieza al desmontar. Tests de filtros, permisos, invalidación, reconexión y desmontaje; lint, typecheck y build completos pasan. Suite completa conserva 8 fallos preexistentes en ProductCard/ProductList del storefront. | `apps/pos/src/features/orders/*`; `apps/pos/src/app/router.tsx`; `apps/pos/src/components/layout/AppLayout.tsx`; `apps/pos/src/components/layout/AppLayout.test.tsx`; `apps/pos/src/lib/i18n.ts`; `packages/shared/src/permissions.ts`; `packages/shared/src/permissions.test.ts`; `docs/plans/PLAN_ECOMMERCE_FERRETERIA.md` |
 | 2026-12-13 | Copilot | F1-18 / corrección carga | Se identificó que `20261211000003_storefront_rls_storage.sql` revocaba todo privilegio de `authenticated` sobre `orders` y `order_payments`, dejando las políticas RLS sin permiso SQL efectivo. Se agregó una migración nueva que concede solo `SELECT` a `authenticated`; `anon` sigue sin acceso. `supabase db reset` limpio, prueba pgTAP (4/4) y consulta REST real con sesión CASHIER local pasan. | `supabase/migrations/20261213000001_staff_orders_read_grants.sql`; `supabase/tests/staff_orders_read.test.sql`; `docs/plans/PLAN_ECOMMERCE_FERRETERIA.md` |
 | 2026-12-14 | DeepSeek | F1-19…F1-22 | Detalle de pedido en `/orders/:orderId` con ítems, datos del cliente, total esperado destacado, comprobante mediante URL firmada de 5 minutos e historial de pagos. Acciones de pago (aprobar/rechazar con motivo obligatorio/cobrado en tienda) y cumplimiento (preparando, listo, enviado, completado, cancelar con motivo) con confirmaciones, bloqueo de doble envío y transiciones derivadas del estado real. Enlace `wa.me` con mensaje según estado. Se agregó la concesión `SELECT` faltante sobre `order_items` para staff y su prueba pgTAP. `supabase db reset` limpio, 212 pruebas pgTAP (nueva prueba 2/2), 55 pruebas POS, typecheck/lint/build y E2E de aprobación en verde; el suite completo conserva fallos preexistentes en `create_order.test.sql` y `expire_orders.test.sql` y 8 pruebas de ProductCard/ProductList del storefront. | `apps/pos/src/features/orders/OrderDetailPage.tsx`; `apps/pos/src/features/orders/workflow.ts`; `apps/pos/src/features/orders/workflow.test.ts`; `apps/pos/src/features/orders/api.ts`; `apps/pos/src/features/orders/queries.ts`; `apps/pos/src/features/orders/types.ts`; `apps/pos/src/features/orders/labels.ts`; `apps/pos/src/features/orders/OrderDetailPage.test.tsx`; `apps/pos/src/features/orders/OnlineOrdersPage.tsx`; `apps/pos/src/features/orders/OnlineOrdersPage.test.tsx`; `apps/pos/src/app/router.tsx`; `apps/pos/src/lib/i18n.ts`; `supabase/migrations/20261213000002_staff_order_detail_read_grants.sql`; `supabase/tests/staff_order_detail_read.test.sql`; `e2e/staff-orders.spec.ts`; `e2e/global-setup.ts`; `docs/plans/PLAN_ECOMMERCE_FERRETERIA.md` |
+| 2026-12-15 | DeepSeek | F1-23 | Endpoint `POST /orders` en Lambda con validación zod, límite de cuerpo, captcha Turnstile/hCaptcha y rate limiting compartido en Postgres. `create_order` deja de ser ejecutable por `anon`/`authenticated` y solo lo usa `service_role` desde la Lambda; se agrega `private.order_rate_limits` + `consume_order_rate_limit` (solo `service_role`, buckets HMAC). El storefront deja de llamar la RPC directo, usa `/api/orders`, widgets reales de captcha y mapea 403/429. `supabase db reset` limpio; `order_rate_limit.test.sql` 10/10, 25 pruebas unitarias del handler, 5 de integración real contra Supabase local (creación, idempotencia, ambos 429, anon denegado), 105 pruebas de storefront, 43 de validation, typecheck/lint/build en verde. Persisten fallos preexistentes de `create_order.test.sql` (emisión TAP de bloques `DO` y mensajes de error desactualizados) y `test_do_block.sql` (1/2); el resto de la suite pasa. | `supabase/migrations/20261215000001_orders_endpoint_security.sql`; `supabase/tests/order_rate_limit.test.sql`; `supabase/tests/create_order.test.sql`; `api/orders.ts`; `api/orders.test.ts`; `api/orders.integration.test.ts`; `packages/validation/src/storefront.ts`; `packages/validation/src/storefront.test.ts`; `packages/shared/src/database.types.ts`; `serverless/template.yaml`; `amplify.yml`; `apps/storefront/src/features/checkout/api.ts`; `apps/storefront/src/features/checkout/api.test.ts`; `apps/storefront/src/features/checkout/CaptchaField.tsx`; `apps/storefront/src/features/checkout/CheckoutForm.tsx`; `apps/storefront/src/features/checkout/errors.ts`; `apps/storefront/src/routes/CheckoutPage.tsx`; `apps/storefront/src/routes/__tests__/CheckoutPage.test.tsx`; `apps/storefront/.env.example`; `e2e/staff-orders.spec.ts`; `package.json`; `docs/implementation/F1-23-orders-endpoint.md`; `docs/implementation/Deployment-and-Rollback-Plan.md`; `docs/plans/PLAN_ECOMMERCE_FERRETERIA.md` |
 
 **Decisiones nuevas o cambios al plan:**
 
@@ -699,6 +701,9 @@ limit 10;
 | 2026-12-12 | F1-15 | El checkout lee los métodos de pago habilitados y la dirección de retiro de una vista pública mínima, `storefront_checkout_settings`, en lugar de `store_settings` o de la tabla interna `storefront_settings`. | El prompt de F1-15 decía `store_settings`, pero el esquema real guarda la configuración de la tienda en `storefront_settings`; la vista respeta D-03 y expone solo `payment_methods_enabled` y `pickup_address`. |
 | 2026-12-12 | F1-15 | `create_order` acepta `payment_method` opcional, lo valida contra `payment_methods_enabled` y crea una fila `order_payments` pendiente con ese `provider` y el total calculado. | Evita que `submit_payment_proof` adivine el método elegido (antes asumía `manual_transfer`) y mantiene compatibles a los llamadores que no envían el campo. |
 | 2026-12-12 | F1-15 | El captcha actual es un widget de cliente que emite un token; la verificación real del token y el rate limiting quedan en F1-23. | F1-15 pide el captcha en el formulario, pero el endpoint Lambda que lo valida es una tarea posterior; el RPC actual ignora el token y el servidor no puede verificarlo todavía. |
+| 2026-12-15 | F1-23 | `create_order` se revoca de `anon`/`authenticated` y se concede solo a `service_role`; la Lambda usa la service-role key sin fallback a la anon key. | La anon key es pública; si la RPC siguiera abierta, captcha y rate limiting se saltarían llamando PostgREST directamente (D-03/D-14). El handler solo invoca dos RPCs controladas; el riesgo de la service-role key se acota y se documenta para revisión humana. |
+| 2026-12-15 | F1-23 | Rate limiting en Postgres con `private.order_rate_limits` y ventana fija; límites por IP (20/10 min) y teléfono (3/10 min), bucket HMAC y fallo cerrado. | Varias instancias Lambda no comparten memoria; los contadores en base son la única forma barata de imponer un límite global con la infraestructura actual. Deliberadamente no se agrega Redis/ElastiCache por costo. |
+| 2026-12-15 | F1-23 | Captcha soporta Turnstile (default) y hCaptcha; el sitio usa solo `VITE_CAPTCHA_SITE_KEY` y la Lambda guarda `CAPTCHA_SECRET`. | Permite elegir proveedor sin cambiar código y mantiene el secreto fuera del bundle. Sin site key el checkout muestra error de configuración y no permite enviar; no hay checkbox falso. |
 
 ---
 

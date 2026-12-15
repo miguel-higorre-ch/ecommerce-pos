@@ -20,6 +20,7 @@ export default function CheckoutPage() {
   const idempotencyKey = useRef(createIdempotencyKey())
   const submittingRef = useRef(false)
   const [submitError, setSubmitError] = useState<CheckoutError | null>(null)
+  const [captchaResetKey, setCaptchaResetKey] = useState(0)
 
   const handleSubmit = async (values: CheckoutFormValues) => {
     if (submittingRef.current) return
@@ -44,6 +45,8 @@ export default function CheckoutPage() {
       navigate(`/pedido/${result.public_token}`)
     } catch (error) {
       setSubmitError(toCheckoutError(error))
+      // Captcha tokens are single-use; a failed attempt needs a fresh widget.
+      setCaptchaResetKey((key) => key + 1)
     } finally {
       submittingRef.current = false
     }
@@ -94,6 +97,7 @@ export default function CheckoutPage() {
           submitError={submitError}
           settingsLoading={settings.isLoading}
           settingsError={settings.isError}
+          captchaResetKey={captchaResetKey}
           onRetrySettings={() => {
             void settings.refetch()
           }}

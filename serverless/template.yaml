@@ -17,6 +17,33 @@ Parameters:
     Type: String
     NoEcho: true
     Description: Supabase anon key (never the service-role key).
+  SupabaseServiceRoleKey:
+    Type: String
+    NoEcho: true
+    Description: Supabase service-role key. Used only by the orders function; never shipped to the browser.
+  CaptchaSecret:
+    Type: String
+    NoEcho: true
+    Description: Turnstile or hCaptcha secret used only by the orders function.
+  CaptchaProvider:
+    Type: String
+    Default: turnstile
+    AllowedValues: [turnstile, hcaptcha]
+  OrdersRateLimitIp:
+    Type: String
+    Default: '20'
+    AllowedPattern: '^[1-9][0-9]{0,5}$'
+    Description: Requests allowed per IP and fixed window.
+  OrdersRateLimitPhone:
+    Type: String
+    Default: '3'
+    AllowedPattern: '^[1-9][0-9]{0,5}$'
+    Description: Successful-captcha order attempts allowed per phone and fixed window.
+  OrdersRateLimitWindowSeconds:
+    Type: String
+    Default: '600'
+    AllowedPattern: '^[1-9][0-9]{0,5}$'
+    Description: Fixed-window size in seconds for both limits.
 
 Globals:
   Function:
@@ -27,7 +54,6 @@ Globals:
     Environment:
       Variables:
         SUPABASE_URL: !Ref SupabaseUrl
-        SUPABASE_ANON_KEY: !Ref SupabaseAnonKey
 
 Resources:
   StoreOpsHttpApi:
@@ -45,6 +71,9 @@ Resources:
       Description: Posts a sale atomically through the post_sale RPC.
       CodeUri: ../
       Handler: api/sales.handler
+      Environment:
+        Variables:
+          SUPABASE_ANON_KEY: !Ref SupabaseAnonKey
       Events:
         PostSale:
           Type: HttpApi
@@ -62,10 +91,48 @@ Resources:
         Minify: true
         Sourcemap: false
 
+  OrdersFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub storeops-orders-${StageName}
+      Description: Storefront orders endpoint with captcha, rate limiting and server-side pricing.
+      CodeUri: ../
+      Handler: api/orders.handler
+      Environment:
+        Variables:
+          SUPABASE_SERVICE_ROLE_KEY: !Ref SupabaseServiceRoleKey
+          CAPTCHA_PROVIDER: !Ref CaptchaProvider
+          CAPTCHA_SECRET: !Ref CaptchaSecret
+          ORDER_RATE_LIMIT_IP: !Ref OrdersRateLimitIp
+          ORDER_RATE_LIMIT_PHONE: !Ref OrdersRateLimitPhone
+          ORDER_RATE_LIMIT_WINDOW_SECONDS: !Ref OrdersRateLimitWindowSeconds
+      Events:
+        PostOrder:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref StoreOpsHttpApi
+            Path: /orders
+            Method: POST
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - api/orders.ts
+        Format: esm
+        Target: node22
+        Minify: true
+        Sourcemap: false
+
   SalesFunctionLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub /aws/lambda/storeops-sales-${StageName}
+      RetentionInDays: 7
+
+  OrdersFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/storeops-orders-${StageName}
       RetentionInDays: 7
 
   LambdaErrorsAlarm:
@@ -102,6 +169,23 @@ Resources:
       ComparisonOperator: GreaterThanOrEqualToThreshold
       TreatMissingData: notBreaching
 
+  OrdersLambdaErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub storeops-${StageName}-orders-errors
+      AlarmDescription: Storefront orders endpoint is failing; check captcha, rate limiter and create_order.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref OrdersFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 3
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
   ApiServerErrorsAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
@@ -125,5 +209,7 @@ Outputs:
     Value: !Sub https://${StoreOpsHttpApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}
   SalesFunctionName:
     Value: !Ref SalesFunction
+  OrdersFunctionName:
+    Value: !Ref OrdersFunction
   StageName:
     Value: !Ref StageName

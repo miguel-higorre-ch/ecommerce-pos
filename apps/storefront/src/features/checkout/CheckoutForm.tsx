@@ -55,6 +55,7 @@ export interface CheckoutFormProps {
   submitError: CheckoutError | null
   settingsLoading: boolean
   settingsError: boolean
+  captchaResetKey: number
   onRetrySettings: () => void
   onSubmit: (values: CheckoutFormValues) => Promise<void>
 }
@@ -68,6 +69,7 @@ export default function CheckoutForm({
   submitError,
   settingsLoading,
   settingsError,
+  captchaResetKey,
   onRetrySettings,
   onSubmit,
 }: CheckoutFormProps) {
@@ -366,6 +368,7 @@ export default function CheckoutForm({
             <CaptchaField
               token={captchaToken}
               error={errors.captcha_token?.message}
+              resetKey={captchaResetKey}
               onChange={(token) =>
                 setValue('captcha_token', token, { shouldValidate: true, shouldDirty: true })
               }

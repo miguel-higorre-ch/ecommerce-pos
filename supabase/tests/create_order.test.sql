@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(47);
+select plan(51);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (all rolled back at the end)
@@ -711,27 +711,35 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
--- Test 21: anon can execute create_order
+-- Test 21: only service_role can execute create_order and the rate limiter
+-- (F1-23: the Lambda is the only public entry point; public keys cannot bypass
+-- captcha/rate limits by calling the RPC directly)
 -- ---------------------------------------------------------------------------
-do $$
-declare
-  r jsonb;
-begin
-  set local role anon;
-  r := public.create_order(
-    jsonb_build_object(
-      'customer_name', 'Anon User',
-      'customer_phone', '70000022',
-      'delivery_method', 'pickup',
-      'items', jsonb_build_array(
-        jsonb_build_object('product_id', _test_get_prod_id('CO-PROD-01'), 'quantity', 1)
-      )
-    ),
-    'test-idempotency-021'
-  );
-  reset role;
-  perform ok(r ? 'order_number', 'anon puede ejecutar create_order');
-end $$;
+select is(
+  has_function_privilege('anon', 'public.create_order(jsonb,text)', 'execute'),
+  false,
+  'anon cannot execute create_order'
+);
+select is(
+  has_function_privilege('authenticated', 'public.create_order(jsonb,text)', 'execute'),
+  false,
+  'authenticated cannot execute create_order'
+);
+select is(
+  has_function_privilege('service_role', 'public.create_order(jsonb,text)', 'execute'),
+  true,
+  'service_role can execute create_order'
+);
+select is(
+  has_function_privilege('anon', 'public.consume_order_rate_limit(text,integer,integer)', 'execute'),
+  false,
+  'anon cannot execute consume_order_rate_limit'
+);
+select is(
+  has_function_privilege('service_role', 'public.consume_order_rate_limit(text,integer,integer)', 'execute'),
+  true,
+  'service_role can execute consume_order_rate_limit'
+);
 
 -- ---------------------------------------------------------------------------
 -- Test 22: payload_invalido for missing customer_name
