@@ -1,5 +1,6 @@
+import { Suspense, lazy } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { RouterProvider, createBrowserRouter } from 'react-router-dom'
+import { RouterProvider, createBrowserRouter, type RouteObject } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
 import { CartProvider } from './hooks/useCart'
 import Header from './components/layout/Header'
@@ -10,6 +11,8 @@ import CartPage from './routes/CartPage'
 import CheckoutPage from './routes/CheckoutPage'
 import OrderPage from './routes/OrderPage'
 
+const DesignSystemPage = lazy(() => import('./routes/DesignSystemPage'))
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -19,7 +22,7 @@ const queryClient = new QueryClient({
   },
 })
 
-const router = createBrowserRouter([
+const routes: RouteObject[] = [
   {
     path: '/',
     element: (
@@ -80,7 +83,21 @@ const router = createBrowserRouter([
       </div>
     ),
   },
-])
+]
+
+// Development-only living style guide for the design system review.
+if (import.meta.env.DEV) {
+  routes.push({
+    path: '/design-system',
+    element: (
+      <Suspense fallback={null}>
+        <DesignSystemPage />
+      </Suspense>
+    ),
+  })
+}
+
+const router = createBrowserRouter(routes)
 
 function App() {
   return (
