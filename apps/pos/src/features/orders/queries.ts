@@ -11,7 +11,7 @@ import {
   reviewOrderPayment,
   updateOrderFulfillment,
 } from './api'
-import type { FulfillmentStatus, OnlineOrdersFilters } from './types'
+import type { FulfillmentStatus, OnlineOrdersFilters, StoreCollectionMethod } from './types'
 
 export const onlineOrdersKeys = {
   root: ['orders'] as const,
@@ -72,7 +72,7 @@ export function useMarkOrderPaidAtStore(orderId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: () => markOrderPaidAtStore(orderId),
+    mutationFn: (paymentMethod: StoreCollectionMethod) => markOrderPaidAtStore(orderId, paymentMethod),
     onSuccess: () => invalidateOrderMutationData(queryClient),
   })
 }

@@ -353,9 +353,10 @@ export const es = {
   'orders.detail.rejectReasonLabel': 'Motivo del rechazo (obligatorio)',
   'orders.detail.confirmReject': 'Confirmar rechazo',
   'orders.detail.markPaid': 'Cobrado en tienda',
+  'orders.detail.collectionMethod': 'Método de cobro',
   'orders.detail.markPaidTitle': 'Confirmar cobro en tienda',
   'orders.detail.markPaidWarning':
-    'Se registrará el pago y se generará la venta con descuento de stock. Confirma que recibiste el efectivo.',
+    'Se registrará el pago y se generará la venta con descuento de stock. Confirma que recibiste el pago.',
   'orders.detail.confirmMarkPaid': 'Confirmar cobro',
   'orders.detail.fulfillmentSection': 'Cumplimiento',
   'orders.detail.markPreparing': 'Marcar preparando',

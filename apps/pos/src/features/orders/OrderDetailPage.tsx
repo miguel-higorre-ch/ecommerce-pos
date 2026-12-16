@@ -6,9 +6,11 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { PageHeader } from '@/components/ui/page-header'
+import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { t } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { PAYMENT_LABEL } from '@/features/sales/labels'
 import {
   FULFILLMENT_ACTION_LABEL,
   FULFILLMENT_STATUS_LABEL,
@@ -24,7 +26,7 @@ import {
   useReviewOrderPayment,
   useUpdateOrderFulfillment,
 } from './queries'
-import type { FulfillmentStatus, OnlineOrderDetail, PaymentStatus } from './types'
+import type { FulfillmentStatus, OnlineOrderDetail, PaymentStatus, StoreCollectionMethod } from './types'
 import {
   buildWhatsappMessage,
   buildWhatsappUrl,
@@ -148,6 +150,7 @@ export function OrderDetailPage() {
   const [rejectOpen, setRejectOpen] = useState(false)
   const [rejectReason, setRejectReason] = useState('')
   const [markPaidOpen, setMarkPaidOpen] = useState(false)
+  const [storePaymentMethod, setStorePaymentMethod] = useState<StoreCollectionMethod>('CASH')
   const [cancelOpen, setCancelOpen] = useState(false)
   const [cancelReason, setCancelReason] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -299,6 +302,9 @@ export function OrderDetailPage() {
                 <p className="mt-2 text-[12px] text-ink-secondary">
                   {t('orders.detail.paymentMethod')}:{' '}
                   {paymentProviderLabel(latestPayment?.provider)}
+                  {latestPayment?.collection_method
+                    ? ` · ${t(PAYMENT_LABEL[latestPayment.collection_method])}`
+                    : ''}
                 </p>
               </div>
               <div className="min-w-[220px] max-w-sm space-y-1">
@@ -524,25 +530,46 @@ export function OrderDetailPage() {
                   title={t('orders.detail.markPaidTitle')}
                   description={t('orders.detail.markPaidWarning')}
                 >
-                  <div className="flex flex-wrap justify-end gap-2">
-                    <Button
-                      variant="outline"
-                      disabled={submitting}
-                      onClick={() => setMarkPaidOpen(false)}
-                    >
-                      {t('common.cancel')}
-                    </Button>
-                    <Button
-                      disabled={submitting}
-                      onClick={() =>
-                        void run(
-                          () => markPaid.mutateAsync(),
-                          () => setMarkPaidOpen(false),
-                        )
-                      }
-                    >
-                      {submitting ? t('common.loading') : t('orders.detail.confirmMarkPaid')}
-                    </Button>
+                  <div className="space-y-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="store-payment-method">
+                        {t('orders.detail.collectionMethod')}
+                      </Label>
+                      <Select
+                        id="store-payment-method"
+                        value={storePaymentMethod}
+                        onChange={(event) =>
+                          setStorePaymentMethod(event.target.value as StoreCollectionMethod)
+                        }
+                        disabled={submitting}
+                      >
+                        {(['CASH', 'QR', 'CARD'] as const).map((method) => (
+                          <option key={method} value={method}>
+                            {t(PAYMENT_LABEL[method])}
+                          </option>
+                        ))}
+                      </Select>
+                    </div>
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <Button
+                        variant="outline"
+                        disabled={submitting}
+                        onClick={() => setMarkPaidOpen(false)}
+                      >
+                        {t('common.cancel')}
+                      </Button>
+                      <Button
+                        disabled={submitting}
+                        onClick={() =>
+                          void run(
+                            () => markPaid.mutateAsync(storePaymentMethod),
+                            () => setMarkPaidOpen(false),
+                          )
+                        }
+                      >
+                        {submitting ? t('common.loading') : t('orders.detail.confirmMarkPaid')}
+                      </Button>
+                    </div>
                   </div>
                 </ActionPanel>
               ) : null}

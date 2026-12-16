@@ -4,6 +4,7 @@ import type {
   OnlineOrder,
   OnlineOrderDetail,
   OnlineOrdersFilters,
+  StoreCollectionMethod,
 } from './types'
 
 export async function listOnlineOrders(filters: OnlineOrdersFilters): Promise<OnlineOrder[]> {
@@ -51,8 +52,14 @@ export async function reviewOrderPayment(
   return data
 }
 
-export async function markOrderPaidAtStore(orderId: string): Promise<string | null> {
-  const { data, error } = await supabase.rpc('mark_paid_at_store', { p_order_id: orderId })
+export async function markOrderPaidAtStore(
+  orderId: string,
+  paymentMethod: StoreCollectionMethod,
+): Promise<string | null> {
+  const { data, error } = await supabase.rpc('mark_paid_at_store', {
+    p_order_id: orderId,
+    p_payment_method: paymentMethod,
+  })
   if (error) throw new Error(error.message)
   return data
 }
