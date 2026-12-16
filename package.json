@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace @storeops/pos",
+    "api:local": "node scripts/local-api-bridge.mjs",
     "build": "npm run build --workspaces --if-present",
     "preview": "npm run preview --workspace @storeops/pos",
     "lint": "oxlint apps packages api e2e playwright.config.ts",
