@@ -104,7 +104,7 @@ export function FilterSelect<T extends string>({
   placeholder,
 }: FilterSelectProps<T>) {
   return (
-    <div className={cn('flex items-center gap-1.5', className)}>
+    <div className={cn('flex min-w-0 items-center gap-1.5', className)}>
       {label && (
         <label
           htmlFor={label.toLowerCase().replace(/\s+/g, '-')}
@@ -115,7 +115,7 @@ export function FilterSelect<T extends string>({
       )}
       <select
         id={label?.toLowerCase().replace(/\s+/g, '-')}
-        className="h-[34px] rounded-[6px] bg-canvas border border-line-control px-2.5 py-1.5 text-[12px] focus:outline-none focus:ring-1 focus:ring-brand"
+        className="h-[34px] w-full min-w-0 truncate rounded-[6px] bg-canvas border border-line-control px-2.5 py-1.5 text-[12px] focus:outline-none focus:ring-1 focus:ring-brand"
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
       >
