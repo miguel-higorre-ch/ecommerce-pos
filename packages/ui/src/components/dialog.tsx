@@ -24,7 +24,7 @@ export interface DialogProps {
   children?: ReactNode
   footer?: ReactNode
   variant?: 'modal' | 'drawer'
-  side?: 'right' | 'left'
+  side?: 'right' | 'left' | 'bottom'
   size?: 'sm' | 'md' | 'lg'
   closeLabel?: string
   closeOnBackdrop?: boolean
@@ -135,9 +135,11 @@ export function Dialog({
       className={cn(
         'fixed inset-0 z-50 flex bg-ink/45 animate-fade-in',
         isDrawer
-          ? side === 'left'
-            ? 'justify-start'
-            : 'justify-end'
+          ? side === 'bottom'
+            ? 'items-end justify-center'
+            : side === 'left'
+              ? 'justify-start'
+              : 'justify-end'
           : 'items-center justify-center p-4',
       )}
       onMouseDown={(event) => {
@@ -156,11 +158,13 @@ export function Dialog({
         className={cn(
           'relative flex min-h-0 flex-col overflow-hidden bg-surface text-ink outline-none',
           isDrawer
-            ? cn(
-                'h-full w-full shadow-drawer',
-                drawerSizeClasses[size],
-                side === 'left' ? 'animate-slide-in-left' : 'animate-slide-in-right',
-              )
+            ? side === 'bottom'
+              ? 'max-h-[85dvh] w-full max-w-2xl rounded-t-lg shadow-drawer animate-modal-in'
+              : cn(
+                  'h-full w-full shadow-drawer',
+                  drawerSizeClasses[size],
+                  side === 'left' ? 'animate-slide-in-left' : 'animate-slide-in-right',
+                )
             : cn(
                 'max-h-[calc(100dvh-2rem)] w-full rounded-lg shadow-modal animate-modal-in',
                 modalSizeClasses[size],

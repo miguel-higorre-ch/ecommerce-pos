@@ -1,111 +1,76 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { BrowserRouter } from 'react-router-dom'
+import { CartProvider } from '../../hooks/useCart'
+import { ToastProvider } from '@storeops/ui'
+import type { ProductListResponse, StorefrontProduct } from '../../lib/types'
 import ProductList from '../ProductList'
-import { supabase } from '../../lib/supabaseClient'
 
-// Mock Supabase client
-vi.mock('../../lib/supabaseClient', () => ({
-  supabase: {
-    from: vi.fn(() => ({
-      select: vi.fn(() => ({
-        ilike: vi.fn(() => ({
-          eq: vi.fn(() => ({
-            range: vi.fn(() => ({
-              count: vi.fn(() => Promise.resolve({ data: [], error: null, count: 0 })),
-            })),
-          })),
-        })),
-        range: vi.fn(() => ({
-          count: vi.fn(() => Promise.resolve({ data: [], error: null, count: 0 })),
-        })),
-      })),
-    })),
-  },
+const mockState = vi.hoisted(() => ({
+  loading: true,
+  error: false,
+  products: null as ProductListResponse | null,
+  categories: ['Herramientas'],
+  refetch: vi.fn(),
 }))
 
-const createWrapper = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false },
-    },
-  })
-  return ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+vi.mock('../../hooks/useProducts', () => ({
+  useProducts: () => ({
+    data: mockState.products,
+    isLoading: mockState.loading,
+    isError: mockState.error,
+    refetch: mockState.refetch,
+  }),
+  useCategories: () => ({ data: mockState.categories }),
+}))
+
+const product: StorefrontProduct = {
+  id: '1', name: 'Martillo', sku: 'MART-001', sale_price: 45.5,
+  description: 'Martillo de carpintero', image_blob_url: null,
+  category_name: 'Herramientas', brand_name: 'Stanley',
+  unit_abbreviation: 'PZA', allows_fraction: false, available_qty: 10,
+}
+
+function renderList() {
+  return render(<ToastProvider><BrowserRouter><CartProvider><ProductList /></CartProvider></BrowserRouter></ToastProvider>)
 }
 
 describe('ProductList', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    mockState.loading = true
+    mockState.error = false
+    mockState.products = null
+    mockState.refetch.mockClear()
   })
 
-  it('renders loading state initially', () => {
-    const wrapper = createWrapper()
-    render(<ProductList />, { wrapper })
-
+  it('renders catalog skeletons while loading', () => {
+    renderList()
     expect(screen.getByLabelText('Cargando productos')).toBeInTheDocument()
   })
 
-  it('renders empty state when no products', async () => {
-    const wrapper = createWrapper()
-    render(<ProductList />, { wrapper })
-
-    await waitFor(() => {
-      expect(screen.getByText('No se encontraron productos')).toBeInTheDocument()
-    })
+  it('renders the empty catalog state and clear-filters action', () => {
+    mockState.loading = false
+    mockState.products = { data: [], total: 0, page: 1, pageSize: 12, totalPages: 0 }
+    renderList()
+    expect(screen.getByText('No encontramos productos')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Limpiar filtros' })).toBeInTheDocument()
   })
 
-  it('renders error state on error', async () => {
-    vi.mocked(supabase.from).mockReturnValueOnce({
-      select: vi.fn(() => ({
-        range: vi.fn(() =>
-          Promise.resolve({ data: null, error: new Error('Test error'), count: null }),
-        ),
-      })),
-    } as unknown as ReturnType<typeof supabase.from>)
-
-    const wrapper = createWrapper()
-    render(<ProductList />, { wrapper })
-
-    await waitFor(() => {
-      expect(screen.getByText('Error al cargar productos')).toBeInTheDocument()
-    })
+  it('renders product results with sorting and filter controls', () => {
+    mockState.loading = false
+    mockState.products = { data: [product], total: 1, page: 1, pageSize: 12, totalPages: 1 }
+    renderList()
+    expect(screen.getByText('1 productos')).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Ordenar productos' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Filtrar' })).toBeInTheDocument()
+    expect(screen.getByText('Martillo')).toBeInTheDocument()
   })
 
-  it('renders search input', () => {
-    const wrapper = createWrapper()
-    render(<ProductList />, { wrapper })
-
-    const searchInput = screen.getByLabelText('Buscar productos')
-    expect(searchInput).toBeInTheDocument()
-    expect(searchInput).toHaveAttribute('type', 'text')
-    expect(searchInput).toHaveAttribute('placeholder', 'Buscar productos...')
-  })
-
-  it('submits search on form submit', async () => {
-    const user = userEvent.setup()
-    const wrapper = createWrapper()
-    render(<ProductList />, { wrapper })
-
-    const searchInput = screen.getByLabelText('Buscar productos')
-    const searchButton = screen.getByRole('button', { name: 'Buscar' })
-
-    await user.type(searchInput, 'martillo')
-    await user.click(searchButton)
-
-    expect(searchInput).toHaveValue('martillo')
-  })
-
-  it('has correct accessibility attributes', () => {
-    const wrapper = createWrapper()
-    render(<ProductList />, { wrapper })
-
-    const searchInput = screen.getByLabelText('Buscar productos')
-    expect(searchInput).toBeInTheDocument()
-
-    const searchButton = screen.getByRole('button', { name: 'Buscar' })
-    expect(searchButton).toBeInTheDocument()
+  it('offers a retry action after catalog errors', () => {
+    mockState.loading = false
+    mockState.error = true
+    renderList()
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+    expect(mockState.refetch).toHaveBeenCalledOnce()
   })
 })

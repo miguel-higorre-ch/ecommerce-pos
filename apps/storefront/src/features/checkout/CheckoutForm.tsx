@@ -23,7 +23,7 @@ const DOC_TYPE_LABELS: Record<CheckoutDocType, string> = {
 }
 
 const inputClass =
-  'block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 aria-[invalid=true]:border-red-500'
+  'block min-h-11 w-full rounded-md border border-line-strong bg-white px-3 py-2 text-ink shadow-sm outline-none transition focus:border-accent-border-strong focus:ring-2 focus:ring-focus/20 aria-[invalid=true]:border-danger'
 
 interface FieldErrorProps {
   id: string
@@ -193,7 +193,7 @@ export default function CheckoutForm({
               <input
                 type="radio"
                 value="pickup"
-                className="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500"
+                className="mt-1 size-4 accent-brand-active focus:ring-focus"
                 {...register('delivery_method')}
               />
               <span>
@@ -208,7 +208,7 @@ export default function CheckoutForm({
               <input
                 type="radio"
                 value="delivery"
-                className="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500"
+                className="mt-1 size-4 accent-brand-active focus:ring-focus"
                 {...register('delivery_method')}
               />
               <span>
@@ -338,14 +338,14 @@ export default function CheckoutForm({
                 key={method}
                 className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 ${
                   paymentMethod === method
-                    ? 'border-blue-500 bg-blue-50/50'
-                    : 'border-gray-300 hover:border-blue-400'
+                    ? 'border-accent-border-strong bg-accent-tint'
+                    : 'border-line-strong hover:border-accent-border-strong'
                 }`}
               >
                 <input
                   type="radio"
                   value={method}
-                  className="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500"
+                  className="mt-1 size-4 accent-brand-active focus:ring-focus"
                   {...register('payment_method')}
                 />
                 <span>
@@ -440,14 +440,14 @@ export default function CheckoutForm({
           <button
             type="submit"
             disabled={isSubmitting || paymentBlocked}
-            className="mt-4 flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-600"
+            className="mt-4 flex min-h-12 w-full items-center justify-center rounded-md bg-brand px-4 py-3 text-sm font-bold text-brand-ink transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-ink-subtle"
           >
             {isSubmitting ? 'Confirmando pedido…' : 'Confirmar pedido'}
           </button>
 
           <Link
             to="/carrito"
-            className="mt-3 block text-center text-sm font-medium text-blue-600 hover:text-blue-700"
+            className="mt-3 block text-center text-sm font-medium text-accent-text hover:text-brand-active"
           >
             Volver al carrito
           </Link>

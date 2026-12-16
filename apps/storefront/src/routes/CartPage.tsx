@@ -6,8 +6,10 @@ import CartItemRow from '../components/CartItem'
 import { fetchCurrentProducts } from '../features/checkout/api'
 import { useCart } from '../hooks/useCart'
 import { collectCartIssues } from '../lib/cart'
+import { useSeoMetadata } from '../hooks/useSeoMetadata'
 
 export default function CartPage() {
+  useSeoMetadata('Mi carrito | Ferro Norte', 'Revisa los productos seleccionados y continúa para crear tu pedido en Ferro Norte.')
   const {
     cart,
     totals,
@@ -93,7 +95,7 @@ export default function CartPage() {
         <p className="text-gray-600 mb-6">Tu carrito está vacío.</p>
         <Link
           to="/"
-          className="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+          className="inline-flex min-h-12 items-center rounded-md bg-brand px-6 py-3 font-semibold text-brand-ink transition-colors hover:bg-brand-hover"
         >
           Ver catálogo
         </Link>
@@ -149,7 +151,7 @@ export default function CartPage() {
           <button
             type="button"
             onClick={() => acceptCurrentPrices(products)}
-            className="font-semibold underline hover:text-blue-900"
+              className="font-semibold text-info-text underline hover:text-accent-text"
           >
             Usar precios actuales
           </button>
@@ -222,7 +224,7 @@ export default function CartPage() {
             ) : (
               <Link
                 to="/checkout"
-                className="block w-full text-center px-6 py-3 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-colors"
+                className="block min-h-12 w-full rounded-md bg-brand px-6 py-3 text-center font-semibold text-brand-ink transition-colors hover:bg-brand-hover"
               >
                 Continuar al checkout
               </Link>

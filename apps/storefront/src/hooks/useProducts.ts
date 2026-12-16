@@ -9,6 +9,7 @@ export function useProducts(params: ProductListParams) {
 
   return useQuery({
     queryKey: [...PRODUCTS_QUERY_KEY, page, pageSize, filters],
+    enabled: params.enabled ?? true,
     queryFn: async () => {
       let query = supabase
         .from('storefront_products')
@@ -23,6 +24,13 @@ export function useProducts(params: ProductListParams) {
       if (filters.category) {
         query = query.eq('category_name', filters.category)
       }
+
+      if (filters.minPrice !== undefined) query = query.gte('sale_price', filters.minPrice)
+      if (filters.maxPrice !== undefined) query = query.lte('sale_price', filters.maxPrice)
+      if (filters.inStock) query = query.gt('available_qty', 0)
+      if (filters.sort === 'price-asc') query = query.order('sale_price', { ascending: true })
+      else if (filters.sort === 'price-desc') query = query.order('sale_price', { ascending: false })
+      else if (filters.sort === 'name') query = query.order('name', { ascending: true })
 
       // Apply pagination
       const from = (page - 1) * pageSize

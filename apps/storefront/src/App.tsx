@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider, createBrowserRouter, type RouteObject } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
 import { CartProvider } from './hooks/useCart'
+import { ToastProvider } from '@storeops/ui'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
 import HomePage from './routes/HomePage'
@@ -103,9 +104,11 @@ function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <CartProvider>
-          <RouterProvider router={router} />
-        </CartProvider>
+        <ToastProvider>
+          <CartProvider>
+            <RouterProvider router={router} />
+          </CartProvider>
+        </ToastProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   )
