@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
+import { useSeoMetadata } from '../hooks/useSeoMetadata'
 
 type JsonRecord = Record<string, unknown>
 type OrderItem = { name: string; sku: string; quantity: number; unit_price: number; line_total: number }
@@ -53,6 +54,7 @@ const labels: Record<string, string> = {
 }
 
 export default function OrderPage() {
+  useSeoMetadata('Estado de pedido | Ferro Norte', 'Consulta el estado y las instrucciones de pago de tu pedido en Ferro Norte.')
   const { token = '' } = useParams<{ token: string }>()
   const validToken = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)
   const [file, setFile] = useState<File | null>(null)
@@ -148,7 +150,7 @@ export default function OrderPage() {
         {uploadMutation.isError && <p role="alert" className="mt-3 text-red-700">No se pudo enviar el comprobante. {uploadMutation.error.message}</p>}
         {uploadMutation.isSuccess && <p role="status" className="mt-3 text-green-800">Comprobante enviado para revisión.</p>}
         <div className="sticky bottom-2 z-10 mt-4 rounded-lg bg-white/95 py-2 shadow-sm sm:static sm:bg-transparent sm:py-0 sm:shadow-none">
-          <button disabled={!file || uploadMutation.isPending} className="min-h-12 w-full rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto" type="submit">
+          <button disabled={!file || uploadMutation.isPending} className="min-h-12 w-full rounded-md bg-brand px-5 py-3 font-semibold text-brand-ink transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-ink-subtle sm:w-auto" type="submit">
             {uploadMutation.isPending ? 'Subiendo y enviando…' : 'Confirmar y enviar comprobante'}
           </button>
           {!file && !fileError && <p className="mt-2 text-sm text-gray-600">Selecciona un archivo válido para habilitar el envío.</p>}

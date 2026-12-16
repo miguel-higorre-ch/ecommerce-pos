@@ -11,8 +11,10 @@ import { buildCreateOrderPayload } from '../features/checkout/models'
 import { createIdempotencyKey } from '../features/checkout/paymentMethods'
 import { useCheckoutSettings } from '../features/checkout/useCheckoutSettings'
 import { useCreateOrder } from '../features/checkout/useCreateOrder'
+import { useSeoMetadata } from '../hooks/useSeoMetadata'
 
 export default function CheckoutPage() {
+  useSeoMetadata('Finalizar pedido | Ferro Norte', 'Completa tus datos de contacto, entrega y pago manual para enviar tu pedido a Ferro Norte.')
   const { cart, totals, clearCart, isEmpty } = useCart()
   const settings = useCheckoutSettings()
   const createOrder = useCreateOrder()
@@ -63,7 +65,7 @@ export default function CheckoutPage() {
           </p>
           <Link
             to="/"
-            className="mt-6 inline-flex rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+            className="mt-6 inline-flex min-h-11 items-center rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-brand-ink transition hover:bg-brand-hover"
           >
             Ver catálogo
           </Link>

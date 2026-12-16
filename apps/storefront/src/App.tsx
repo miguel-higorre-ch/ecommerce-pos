@@ -1,7 +1,9 @@
+import { Suspense, lazy } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { RouterProvider, createBrowserRouter } from 'react-router-dom'
+import { RouterProvider, createBrowserRouter, type RouteObject } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
 import { CartProvider } from './hooks/useCart'
+import { ToastProvider } from '@storeops/ui'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
 import HomePage from './routes/HomePage'
@@ -9,6 +11,8 @@ import ProductPage from './routes/ProductPage'
 import CartPage from './routes/CartPage'
 import CheckoutPage from './routes/CheckoutPage'
 import OrderPage from './routes/OrderPage'
+
+const DesignSystemPage = lazy(() => import('./routes/DesignSystemPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -19,7 +23,7 @@ const queryClient = new QueryClient({
   },
 })
 
-const router = createBrowserRouter([
+const routes: RouteObject[] = [
   {
     path: '/',
     element: (
@@ -80,15 +84,31 @@ const router = createBrowserRouter([
       </div>
     ),
   },
-])
+]
+
+// Development-only living style guide for the design system review.
+if (import.meta.env.DEV) {
+  routes.push({
+    path: '/design-system',
+    element: (
+      <Suspense fallback={null}>
+        <DesignSystemPage />
+      </Suspense>
+    ),
+  })
+}
+
+const router = createBrowserRouter(routes)
 
 function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <CartProvider>
-          <RouterProvider router={router} />
-        </CartProvider>
+        <ToastProvider>
+          <CartProvider>
+            <RouterProvider router={router} />
+          </CartProvider>
+        </ToastProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   )

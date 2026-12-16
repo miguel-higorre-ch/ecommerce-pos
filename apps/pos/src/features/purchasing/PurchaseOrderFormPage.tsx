@@ -12,7 +12,7 @@ import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { t } from '@/lib/i18n'
 import { useSuppliers } from './queries'
-import { useProducts } from '@/features/catalog/queries'
+import { useProducts, useReferenceData } from '@/features/catalog/queries'
 import { useCreatePurchaseOrder, usePurchaseOrder, usePurchaseOrderItems, useUpdatePurchaseOrder } from './queries'
 
 const emptyPurchaseOrder: PurchaseOrderInput = {
@@ -37,6 +37,7 @@ export function PurchaseOrderFormPage() {
   const navigate = useNavigate()
   const { data: suppliers } = useSuppliers()
   const { data: products } = useProducts()
+  const { data: referenceData } = useReferenceData()
   const purchaseOrderQuery = usePurchaseOrder(id)
   const purchaseOrderItemsQuery = usePurchaseOrderItems(id)
   const createPurchaseOrder = useCreatePurchaseOrder()
@@ -117,6 +118,12 @@ export function PurchaseOrderFormPage() {
   })
 
   const watchItems = watch('items')
+  const units = referenceData?.units ?? []
+  const quantityStepFor = (productId: string | undefined) => {
+    const selectedProduct = products?.find((product) => product.id === productId)
+    const selectedUnit = units.find((unit) => unit.id === selectedProduct?.unit_id)
+    return selectedUnit?.allows_fraction ? '0.001' : '1'
+  }
 
   // Calculate line totals
   const lineTotals = watchItems.map((item) => {
@@ -235,8 +242,8 @@ export function PurchaseOrderFormPage() {
                         <Input
                           id={`items.${index}.quantityOrdered`}
                           type="number"
-                          step="0.001"
-                          min="0.001"
+                          step={quantityStepFor(watchItems[index]?.productId)}
+                          min={quantityStepFor(watchItems[index]?.productId)}
                           className="font-numeric"
                           {...register(`items.${index}.quantityOrdered`, { valueAsNumber: true })}
                         />

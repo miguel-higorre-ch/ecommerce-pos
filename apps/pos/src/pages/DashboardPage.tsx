@@ -1,16 +1,17 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   DEFAULT_CURRENCY,
   ROLE_LABELS,
   can,
   formatCurrency,
+  formatDate,
+  formatDateTime,
   formatQuantity,
 } from '@storeops/shared'
 import alertIcon from '@/assets/icons/alert.svg'
 import cartIcon from '@/assets/icons/cart.svg'
 import cashIcon from '@/assets/icons/cash.svg'
-import clockIcon from '@/assets/icons/clock.svg'
 import coinIcon from '@/assets/icons/coin.svg'
 import kpiBoxIcon from '@/assets/icons/kpi-box.svg'
 import receiptCardIcon from '@/assets/icons/receipt-card.svg'
@@ -24,6 +25,8 @@ import { TableSkeleton } from '@/components/ui/skeleton'
 import { TableWrapper, createColumn } from '@/components/ui/table-wrapper'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useDashboardOpenCash, useDashboardPendingPurchases } from '@/features/dashboard/queries'
+import { DailySalesChart } from '@/features/dashboard/components/DailySalesChart'
+import { PaymentMethodsChart } from '@/features/dashboard/components/PaymentMethodsChart'
 import {
   summarizeDashboardCash,
   summarizeDashboardInventory,
@@ -38,6 +41,7 @@ import {
   useSalesReport,
   useStoreSettings,
 } from '@/features/reports/queries'
+import type { PaymentMethod } from '@/features/reports/types'
 import {
   DEFAULT_STORE_TIMEZONE,
   dateRangeToUtcBounds,
@@ -56,14 +60,19 @@ const PRESET_OPTIONS: Array<{ id: DashboardRangePreset; label: string }> = [
   { id: 'month', label: 'Este mes' },
 ]
 
+function formatDashboardDate(ymd: string): string {
+  const [year, month, day] = ymd.split('-').map(Number)
+  return formatDate(new Date(Date.UTC(year, month - 1, day, 12)))
+}
+
 export function DashboardPage() {
   const { profile, role } = useAuth()
+  const navigate = useNavigate()
   const [preset, setPreset] = useState<DashboardRangePreset>('today')
 
   const settingsQuery = useStoreSettings()
   const timeZone = settingsQuery.data?.timezone ?? DEFAULT_STORE_TIMEZONE
   const currency = settingsQuery.data?.currency ?? DEFAULT_CURRENCY
-  const billingMode = settingsQuery.data?.billing_mode ?? 'INTERNAL_ONLY'
 
   const canViewSales = can(role, 'dashboard.sales')
   const canViewInventory = can(role, 'dashboard.inventory')
@@ -73,7 +82,19 @@ export function DashboardPage() {
   const canViewAllSales = can(role, 'sales.view')
   const canViewCosts = can(role, 'finance.costMargin')
   const canViewPurchases = can(role, 'purchases.view')
+  const canCreatePurchases = can(role, 'purchases.write')
   const canReceivePurchases = can(role, 'purchases.receive')
+  const replenishHref = canCreatePurchases ? '/purchases/new' : canViewPurchases ? '/purchases' : '/inventory'
+  const replenishAction = canCreatePurchases
+    ? 'Reponer →'
+    : canViewPurchases
+      ? 'Ver compras →'
+      : 'Ver inventario →'
+  const replenishDescription = canCreatePurchases
+    ? 'Reponer en compras.'
+    : canViewPurchases
+      ? 'Ver compras.'
+      : 'Ver inventario.'
   const canViewReports =
     can(role, 'reports.sales') ||
     can(role, 'reports.inventory') ||
@@ -92,16 +113,6 @@ export function DashboardPage() {
   const productMetaQuery = useReportProductMeta(canViewInventory)
   const balancesQuery = useInventoryReportBalances(canViewCosts, canViewInventory)
   const pendingPurchasesQuery = useDashboardPendingPurchases(canViewInventory && canViewPurchases)
-
-  const dateFormatter = useMemo(
-    () =>
-      new Intl.DateTimeFormat('es-BO', {
-        timeZone,
-        dateStyle: 'short',
-        timeStyle: 'short',
-      }),
-    [timeZone],
-  )
 
   const salesSummary = useMemo(
     () => summarizeSalesReport(salesQuery.data ?? [], timeZone),
@@ -132,28 +143,35 @@ export function DashboardPage() {
     [productMetaQuery.data, balancesQuery.data],
   )
 
-  const recentSales = useMemo(() => (salesQuery.data ?? []).slice(0, 6), [salesQuery.data])
+  const recentSales = useMemo(() => (salesQuery.data ?? []).slice(0, 5), [salesQuery.data])
   const pendingOrders = pendingPurchasesQuery.data ?? []
+  const noOpenCash = Boolean(openCashQuery.data) && !openCashQuery.error && cashSummary.openSessionsCount === 0
+  const formattedDateRange = dateRange.from === dateRange.to
+    ? formatDashboardDate(dateRange.from)
+    : `${formatDashboardDate(dateRange.from)} → ${formatDashboardDate(dateRange.to)}`
+  const lowStockPreview = inventorySummary.alerts.slice(0, 3).map((item) => item.name).join(' · ')
+  const outOfStockPreview = inventorySummary.alerts
+    .filter((item) => item.stockStatus === 'OUT')
+    .slice(0, 3)
+    .map((item) => item.name)
+    .join(' · ')
 
-  const dailyChartItems = useMemo(
+  const dailyChartPoints = useMemo(
     () =>
       salesSummary.dailySeries.slice(-10).map((day) => ({
-        label: day.label,
-        secondaryLabel: `${day.count} venta${day.count === 1 ? '' : 's'}`,
-        value: day.total,
-        tone: 'success' as const,
+        date: day.date,
+        total: day.total,
+        count: day.count,
       })),
     [salesSummary.dailySeries],
   )
 
-  const paymentChartItems = useMemo(
+  const paymentMethodLabels = useMemo<Record<PaymentMethod, string>>(
     () =>
-      (['CASH', 'QR', 'CARD', 'TRANSFER'] as const).map((method) => ({
-        label: t(PAYMENT_LABEL[method]),
-        value: salesSummary.byPaymentMethod[method],
-        tone: method === 'CASH' ? ('brand' as const) : ('ink' as const),
-      })),
-    [salesSummary.byPaymentMethod, t],
+      Object.fromEntries(
+        (['CASH', 'QR', 'CARD', 'TRANSFER'] as const).map((method) => [method, t(PAYMENT_LABEL[method])]),
+      ) as Record<PaymentMethod, string>,
+    [t],
   )
 
   // Table columns
@@ -231,20 +249,25 @@ export function DashboardPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {role ? <Badge variant="accent">{ROLE_LABELS[role]}</Badge> : null}
-            <Badge variant="neutral" className="gap-1.5">
-              <img alt="" className="size-3.5" src={clockIcon} />
-              <span>{timeZone}</span>
-            </Badge>
-            <Badge variant={billingMode === 'SIAT' ? 'accent' : 'neutral'}>
-              {billingMode === 'SIAT' ? 'Modo SIAT' : 'Solo notas internas'}
-            </Badge>
             {canUsePos ? (
-              <Link to="/pos">
-                <Button size="sm">
-                  <img alt="" className="size-4" src={cartIcon} />
-                  {t('nav.pos')}
-                </Button>
-              </Link>
+              openCashQuery.data?.sessions.length ? (
+                <Link to="/pos">
+                  <Button size="sm">
+                    <img alt="" className="size-4" src={cartIcon} />
+                    {t('nav.pos')}
+                  </Button>
+                </Link>
+              ) : (
+                <span title={noOpenCash ? t('dashboard.noOpenCashTitle') : 'Verificando estado de caja'}>
+                  <Button size="sm" disabled aria-describedby="pos-cash-disabled-help">
+                    <img alt="" className="size-4" src={cartIcon} />
+                    {t('nav.pos')}
+                  </Button>
+                  <span id="pos-cash-disabled-help" className="sr-only">
+                    {noOpenCash ? t('dashboard.noOpenCashBody') : 'Espera a que se verifique el estado de caja.'}
+                  </span>
+                </span>
+              )
             ) : null}
             {canViewReports ? (
               <Link to="/reports">
@@ -265,7 +288,7 @@ export function DashboardPage() {
                 {canViewAllSales ? t('dashboard.salesTitle') : t('dashboard.ownSalesTitle')}
               </h2>
               <p className="text-[11px] font-medium text-ink-secondary">
-                {dateRange.from} → {dateRange.to}
+                {formattedDateRange}
               </p>
             </div>
 
@@ -283,7 +306,7 @@ export function DashboardPage() {
             </div>
           </div>
 
-          {!canReviewCash && !openCashQuery.isLoading && cashSummary.openSessionsCount === 0 ? (
+          {noOpenCash ? (
             <Card className="border-accent-border bg-surface-alert-card p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -299,9 +322,9 @@ export function DashboardPage() {
                     </p>
                   </div>
                 </div>
-                <Link to="/cash">
-                  <Button size="sm">{t('cash.openSubmit')}</Button>
-                </Link>
+                {canOpenCash ? (
+                  <Link to="/cash"><Button size="sm">{t('cash.openTitle')}</Button></Link>
+                ) : <span className="text-xs font-medium text-ink-secondary">Solicita la apertura a un administrador.</span>}
               </div>
             </Card>
           ) : null}
@@ -353,10 +376,10 @@ export function DashboardPage() {
             {salesQuery.isLoading ? (
               <TableSkeleton headerLabel="TENDENCIA DE VENTAS" rows={5} />
             ) : (
-              <ReportBarChart
+              <DailySalesChart
                 title={t('dashboard.salesTrend')}
                 subtitle={t('dashboard.salesTrendSubtitle')}
-                items={dailyChartItems}
+                points={dailyChartPoints}
                 currency={currency}
                 emptyText={t('dashboard.recentSalesEmpty')}
               />
@@ -384,16 +407,17 @@ export function DashboardPage() {
             {salesQuery.isLoading ? (
               <TableSkeleton headerLabel="MÉTODOS DE PAGO" rows={4} />
             ) : (
-              <ReportBarChart
+              <PaymentMethodsChart
                 title={t('dashboard.paymentMethods')}
                 subtitle={t('dashboard.paymentMethodsSubtitle')}
-                items={paymentChartItems}
+                amounts={salesSummary.byPaymentMethod}
+                labels={paymentMethodLabels}
                 currency={currency}
                 emptyText={t('dashboard.recentSalesEmpty')}
               />
             )}
 
-            <Card className="overflow-hidden">
+            <Card className="min-h-[390px] overflow-hidden">
               <div className="flex items-center justify-between border-b border-line px-4 py-3">
                 <div>
                   <h3 className="text-[15px] font-bold text-ink">{t('dashboard.recentSales')}</h3>
@@ -430,17 +454,25 @@ export function DashboardPage() {
                 >
                   <tbody className="divide-y divide-line">
                     {recentSales.map((sale) => (
-                      <tr key={sale.id} className="hover:bg-surface-hover">
+                      <tr
+                        key={sale.id}
+                        role="link"
+                        tabIndex={0}
+                        aria-label={`Ver venta ${sale.receipt_number}`}
+                        onClick={() => navigate(`/sales/${sale.id}`)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault()
+                            navigate(`/sales/${sale.id}`)
+                          }
+                        }}
+                        className="cursor-pointer hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
+                      >
                         <td className="font-code px-3 py-2.5 font-semibold text-ink">
-                          <Link
-                            className="text-accent-text hover:underline"
-                            to={`/sales/${sale.id}`}
-                          >
-                            {sale.receipt_number}
-                          </Link>
+                          <span className="text-accent-text">{sale.receipt_number}</span>
                         </td>
                         <td className="px-3 py-2.5 text-ink-secondary">
-                          {dateFormatter.format(new Date(sale.created_at))}
+                          {formatDateTime(sale.created_at)}
                         </td>
                         <td className="px-3 py-2.5 text-ink-secondary">
                           {sale.payments.length > 0
@@ -503,20 +535,42 @@ export function DashboardPage() {
                 iconSrc={coinIcon}
               />
             ) : null}
-            <KpiCard
-              label="Productos bajo stock"
-              value={inventorySummary.lowStockCount}
-              caption={`${inventorySummary.outOfStockCount} sin existencias`}
-              iconSrc={alertIcon}
-              tone={inventorySummary.lowStockCount > 0 ? 'alert' : 'default'}
-            />
-            <KpiCard
-              label="Sin existencias"
-              value={inventorySummary.outOfStockCount}
-              caption="Requieren reposición inmediata"
-              iconSrc={alertIcon}
-              tone={inventorySummary.outOfStockCount > 0 ? 'alert' : 'default'}
-            />
+            <Link
+              to={replenishHref}
+              className="group relative block h-full rounded-[9px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              aria-label={`Productos bajo stock. ${replenishDescription}`}
+            >
+              <KpiCard
+                label="Productos bajo stock"
+                value={inventorySummary.lowStockCount}
+                caption={lowStockPreview ? `Prioridad: ${lowStockPreview}` : 'Sin alertas de reposición'}
+                iconSrc={alertIcon}
+                tone={inventorySummary.lowStockCount > 0 ? 'alert' : 'default'}
+                className="h-full pb-8 transition-colors group-hover:border-warning"
+              />
+              <span className="absolute bottom-3 right-3 text-[11px] font-bold text-accent-text group-hover:underline">
+                {replenishAction}
+              </span>
+            </Link>
+            <Link
+              to={replenishHref}
+              className="group relative block h-full rounded-[9px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              aria-label={`Sin existencias. ${replenishDescription}`}
+            >
+              <KpiCard
+                label="Sin existencias"
+                value={inventorySummary.outOfStockCount}
+                caption={outOfStockPreview || (inventorySummary.outOfStockCount > 0
+                  ? 'Requieren reposición inmediata'
+                  : 'Sin productos agotados')}
+                iconSrc={alertIcon}
+                tone={inventorySummary.outOfStockCount > 0 ? 'alert' : 'default'}
+                className="h-full pb-8 transition-colors group-hover:border-warning"
+              />
+              <span className="absolute bottom-3 right-3 text-[11px] font-bold text-accent-text group-hover:underline">
+                {replenishAction}
+              </span>
+            </Link>
             {canViewPurchases ? (
               <Link to="/purchases" className="block">
                 <KpiCard
@@ -662,7 +716,7 @@ export function DashboardPage() {
                           </td>
                           <td className="px-3 py-2.5 text-ink">{order.supplierName}</td>
                           <td className="px-3 py-2.5 text-ink-secondary">
-                            {order.created_at?.substring(0, 10) || '—'}
+                            {order.created_at ? formatDate(order.created_at) : '—'}
                           </td>
                           <td className="px-3 py-2.5">
                             <Badge variant={PURCHASE_STATUS_BADGE[order.status]}>

@@ -1,0 +1,243 @@
+/*
+ * Ferro Norte design tokens.
+ * Shared by the POS (admin) and the public storefront. Imported after Tailwind:
+ *
+ *   @import "tailwindcss";
+ *   @import "../../../packages/ui/src/theme.css";
+ *   @source "../../../packages/ui/src";
+ *
+ * Brand orange is used for primary fills (dark ink text on top). For orange
+ * text and links use `accent-text`, which meets WCAG AA on white and canvas.
+ */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Brand */
+  --color-brand: #ff6720;
+  --color-brand-hover: #e8570f;
+  --color-brand-active: #c94808;
+  --color-brand-ink: #181b20;
+  --color-brand-soft: #fff4ee;
+  --color-accent-text: #a33a0a;
+  --color-accent-tint: #fff0e8;
+  --color-accent-border: #ffd1bc;
+  --color-accent-border-soft: #ffdbc9;
+  --color-accent-border-alert: #ffd8c3;
+  --color-accent-border-strong: #ff9a69;
+  --color-accent-border-warm: #ffd9c6;
+
+  /* Neutral scale (500 is for decorative graphics only, not body text) */
+  --color-neutral-50: #f7f8f9;
+  --color-neutral-100: #f1f3f5;
+  --color-neutral-200: #e4e8eb;
+  --color-neutral-300: #d3d8dd;
+  --color-neutral-400: #b4bec5;
+  --color-neutral-500: #8f9aa3;
+  --color-neutral-600: #66737d;
+  --color-neutral-700: #4b5a64;
+  --color-neutral-800: #32363c;
+  --color-neutral-900: #181b20;
+  --color-neutral-950: #0f1115;
+
+  /* Semantic surfaces and text */
+  --color-canvas: #f7f8f9;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f4f6f7;
+  --color-surface-muted: #eef1f3;
+  --color-surface-chip: #e9edf0;
+  --color-surface-hover: #fffaf7;
+  --color-surface-table-head: #f5f7f8;
+  --color-surface-notice: #f2f4f5;
+  --color-surface-alert-row: #fffbf8;
+  --color-surface-alert-card: #fffaf6;
+  --color-surface-skeleton-head: #f0f2f4;
+  --color-surface-skeleton: #e8ecef;
+  --color-surface-skeleton-bar: #e4e9ed;
+
+  --color-ink: #181b20;
+  --color-ink-secondary: #57656f;
+  --color-ink-tertiary: #3f515a;
+  --color-ink-subtle: #66737d;
+  --color-ink-muted: #384752;
+
+  --color-line: #e4e8eb;
+  --color-line-strong: #cfd6db;
+  --color-line-topbar: #e5e8ea;
+  --color-line-control: #b4bec5;
+
+  --color-success: #12805c;
+  --color-success-bg: #e9f6ef;
+  --color-success-text: #176549;
+  --color-success-border: #b7e4cd;
+  --color-success-dot: #2c996c;
+  --color-online-dot: #53d4a0;
+
+  --color-warning: #b54708;
+  --color-warning-bg: #fff4e5;
+  --color-warning-text: #8a4300;
+  --color-warning-border: #ffd199;
+
+  --color-danger: #b42318;
+  --color-danger-bg: #fcebe8;
+  --color-danger-bg-alt: #f8ded9;
+  --color-danger-text: #9f332d;
+  --color-danger-border: #f5c2bd;
+
+  --color-info: #175cd3;
+  --color-info-bg: #eff8ff;
+  --color-info-text: #175cd3;
+  --color-info-border: #b2ddff;
+
+  --color-focus: #1d4ed8;
+
+  /* Radius: 8 / 12 / 16 */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px 0 rgb(16 24 40 / 0.06), 0 1px 3px 0 rgb(16 24 40 / 0.1);
+  --shadow-md: 0 4px 8px -2px rgb(16 24 40 / 0.1), 0 2px 4px -2px rgb(16 24 40 / 0.06);
+  --shadow-lg: 0 12px 24px -6px rgb(16 24 40 / 0.12), 0 4px 8px -2px rgb(16 24 40 / 0.06);
+  --shadow-drawer: -12px 0 32px rgb(16 24 40 / 0.18);
+  --shadow-modal: 0 20px 48px -12px rgb(16 24 40 / 0.25);
+
+  /* Type scale: 12 / 13 / 14 / 16 / 18 / 20 / 24 / 30 / 36 */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-base: 14px;
+  --text-base--line-height: 20px;
+  --text-md: 16px;
+  --text-md--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 26px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 38px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 44px;
+
+  /* Spacing: 4px base scale plus layout shortcuts */
+  --spacing: 0.25rem;
+  --spacing-touch: 2.75rem;
+  --spacing-gutter: 1rem;
+  --spacing-page: 1.5rem;
+  --spacing-section: 2.5rem;
+
+  /* Page width: use Tailwind's max-w-7xl (1280px) / max-w-2xl.
+     Do not add --container-page: in Tailwind 4, max-w-* also reads the
+     spacing scale, so a --spacing-page token would shadow it. */
+
+  /* Motion */
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-modal-in: modal-in 180ms ease-out;
+  --animate-slide-in-right: slide-in-right 200ms ease-out;
+  --animate-slide-in-left: slide-in-left 200ms ease-out;
+  --animate-toast-in: toast-in 180ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-brand);
+    color: var(--color-brand-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  .font-numeric {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-code {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}

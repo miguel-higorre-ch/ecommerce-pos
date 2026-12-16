@@ -40,6 +40,7 @@ function payment(overrides: Partial<PaymentRow> = {}): PaymentRow {
     id: 'payment-1',
     order_id: 'order-1',
     provider: 'manual_transfer',
+    collection_method: null,
     amount: 219,
     status: 'proof_submitted',
     proof_path: null,
@@ -211,7 +212,7 @@ describe('OrderDetailPage', () => {
     expect(screen.getByRole('heading', { name: 'Pedido #1001' })).toBeInTheDocument()
   })
 
-  it('offers cash-at-store for pay-at-store orders and allows preparing them', async () => {
+  it('lets staff choose the collection method for pay-at-store orders', async () => {
     mocks.useOnlineOrder.mockReturnValue({
       data: order({
         payment_status: 'pending',
@@ -229,9 +230,10 @@ describe('OrderDetailPage', () => {
     expect(screen.getByRole('button', { name: 'Marcar preparando' })).toBeEnabled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Cobrado en tienda' }))
+    fireEvent.change(screen.getByLabelText('Método de cobro'), { target: { value: 'CARD' } })
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar cobro' }))
 
-    expect(mocks.markPaid.mutateAsync).toHaveBeenCalledTimes(1)
+    expect(mocks.markPaid.mutateAsync).toHaveBeenCalledWith('CARD')
   })
 
   it('hides payment actions and cancellation once a sale exists', () => {

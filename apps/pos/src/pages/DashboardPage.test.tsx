@@ -6,6 +6,10 @@ import type { Role } from '@storeops/shared'
 import { DashboardPage } from './DashboardPage'
 
 const mockUseAuth = vi.fn<() => { role: Role | null; profile: { full_name: string } | null }>()
+const mockOpenCash = vi.hoisted(() => ({
+  sessions: [{ id: 'cs-1', opening_float: 100, registerName: 'Caja 01' }],
+  movements: [{ id: 'm-1', session_id: 'cs-1', amount: 219 }],
+}))
 
 vi.mock('@/features/auth/AuthProvider', () => ({
   useAuth: () => mockUseAuth(),
@@ -128,10 +132,7 @@ vi.mock('@/features/reports/queries', () => ({
 
 vi.mock('@/features/dashboard/queries', () => ({
   useDashboardOpenCash: () => ({
-    data: {
-      sessions: [{ id: 'cs-1', opening_float: 100, registerName: 'Caja 01' }],
-      movements: [{ id: 'm-1', session_id: 'cs-1', amount: 219 }],
-    },
+    data: mockOpenCash,
     isLoading: false,
     error: null,
   }),
@@ -165,6 +166,8 @@ function renderDashboard() {
 describe('DashboardPage', () => {
   beforeEach(() => {
     mockUseAuth.mockReset()
+    mockOpenCash.sessions = [{ id: 'cs-1', opening_float: 100, registerName: 'Caja 01' }]
+    mockOpenCash.movements = [{ id: 'm-1', session_id: 'cs-1', amount: 219 }]
   })
 
   afterEach(() => {
@@ -188,6 +191,12 @@ describe('DashboardPage', () => {
     expect(screen.getByText('Destornillador Estrella')).toBeInTheDocument()
     expect(screen.getByText('Reposición sugerida')).toBeInTheDocument()
     expect(screen.getByText('OC-0001')).toBeInTheDocument()
+    expect(screen.getByText('1 venta registrada')).toBeInTheDocument()
+    expect(screen.queryByText('America/La_Paz')).not.toBeInTheDocument()
+    expect(screen.queryByText('Solo notas internas')).not.toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Distribución de cobros por método/ }).getAttribute('aria-label')).not.toContain('Transferencia')
+    expect(screen.getByRole('link', { name: 'Productos bajo stock. Reponer en compras.' })).toHaveAttribute('href', '/purchases/new')
+    expect(screen.getByRole('link', { name: 'Sin existencias. Reponer en compras.' })).toHaveAttribute('href', '/purchases/new')
   })
 
   it('shows only own sales/session summary and hides inventory/purchasing for CASHIER', () => {
@@ -201,6 +210,17 @@ describe('DashboardPage', () => {
     expect(screen.queryByText('OC-0001')).not.toBeInTheDocument()
   })
 
+  it('warns when no cash is open and blocks entry to point of sale', () => {
+    mockUseAuth.mockReturnValue({ role: 'CASHIER', profile: { full_name: 'Pedro Caja' } })
+    mockOpenCash.sessions = []
+    mockOpenCash.movements = []
+    renderDashboard()
+
+    expect(screen.getByText('No tienes una caja abierta')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Punto de venta' })).toBeDisabled()
+    expect(screen.getByRole('link', { name: 'Abrir caja' })).toHaveAttribute('href', '/cash')
+  })
+
   it('shows inventory alerts and pending purchases without sales/cost totals for INVENTORY_CLERK', () => {
     mockUseAuth.mockReturnValue({ role: 'INVENTORY_CLERK', profile: { full_name: 'Luis Almacén' } })
     renderDashboard()
@@ -211,5 +231,7 @@ describe('DashboardPage', () => {
     expect(screen.getByText('Estado de almacén y reposición')).toBeInTheDocument()
     expect(screen.getByText('Destornillador Estrella')).toBeInTheDocument()
     expect(screen.getByText('OC-0001')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Productos bajo stock. Ver compras.' })).toHaveAttribute('href', '/purchases')
+    expect(screen.getByRole('link', { name: 'Sin existencias. Ver compras.' })).toHaveAttribute('href', '/purchases')
   })
 })

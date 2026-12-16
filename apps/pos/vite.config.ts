@@ -11,6 +11,7 @@ export default defineConfig({
       '@storeops/shared': fileURLToPath(
         new URL('../../packages/shared/src/index.ts', import.meta.url),
       ),
+      '@storeops/ui': fileURLToPath(new URL('../../packages/ui/src/index.ts', import.meta.url)),
       '@storeops/validation': fileURLToPath(
         new URL('../../packages/validation/src/index.ts', import.meta.url),
       ),

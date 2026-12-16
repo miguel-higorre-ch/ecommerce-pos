@@ -118,7 +118,7 @@ export function InventoryPage() {
       createColumn('averageCost', 'Costo prom.', { className: 'font-numeric', align: 'right', width: 'w-[120px]' }),
       createColumn('salePrice', t('catalog.table.salePrice'), { className: 'font-numeric', align: 'right', width: 'w-[120px]' }),
       createColumn('status', t('inventory.status'), { width: 'w-[100px]' }),
-      createColumn('actions', '', { align: 'right', width: 'w-[180px]' }),
+      createColumn('actions', t('catalog.table.actions'), { align: 'right', width: 'w-[180px]' }),
     ],
     [t],
   )

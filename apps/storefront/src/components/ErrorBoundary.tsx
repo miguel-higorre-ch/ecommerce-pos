@@ -38,7 +38,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+              className="min-h-11 rounded-md bg-brand px-6 py-2 font-semibold text-brand-ink transition-colors hover:bg-brand-hover"
             >
               Recargar página
             </button>

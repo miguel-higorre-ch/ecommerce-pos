@@ -313,14 +313,14 @@ isOneToOne: false
                   ]
                 },"order_payments": {
                   Row: {
-                    "amount": number,"created_at": string,"id": string,"order_id": string,"proof_path": string | null,"provider": string,"provider_ref": string | null,"reject_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": string
+                    "amount": number,"collection_method": Database["public"]["Enums"]["payment_method"] | null,"created_at": string,"id": string,"order_id": string,"proof_path": string | null,"provider": string,"provider_ref": string | null,"reject_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"created_at"?: string,"id"?: string,"order_id": string,"proof_path"?: string | null,"provider": string,"provider_ref"?: string | null,"reject_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
+                    "amount": number,"collection_method"?: Database["public"]["Enums"]["payment_method"] | null,"created_at"?: string,"id"?: string,"order_id": string,"proof_path"?: string | null,"provider": string,"provider_ref"?: string | null,"reject_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
                   }
                   Update: {
-                    "amount"?: number,"created_at"?: string,"id"?: string,"order_id"?: string,"proof_path"?: string | null,"provider"?: string,"provider_ref"?: string | null,"reject_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
+                    "amount"?: number,"collection_method"?: Database["public"]["Enums"]["payment_method"] | null,"created_at"?: string,"id"?: string,"order_id"?: string,"proof_path"?: string | null,"provider"?: string,"provider_ref"?: string | null,"reject_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
                   }
                   Relationships: [
                     {
@@ -1031,7 +1031,7 @@ isOneToOne: false
 { Args: { "p_public_token": string }; Returns: Json
                            },
 "mark_paid_at_store":
-{ Args: { "p_order_id": string }; Returns: string
+{ Args: { "p_order_id": string,"p_payment_method"?: Database["public"]["Enums"]["payment_method"] }; Returns: string
                            },
 "open_cash_session":
 { Args: { "p_notes"?: string,"p_opening_float": number }; Returns: {

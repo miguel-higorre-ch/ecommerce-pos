@@ -11,7 +11,7 @@ import { useAuth } from '@/features/auth/AuthProvider'
 import { t } from '@/lib/i18n'
 
 export function LoginPage() {
-  const { session, signIn } = useAuth()
+  const { session, isLoading, signIn } = useAuth()
   const location = useLocation()
   const {
     register,
@@ -22,6 +22,14 @@ export function LoginPage() {
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   })
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-full items-center justify-center bg-canvas text-[13px] text-ink-secondary">
+        {t('common.loading')}
+      </div>
+    )
+  }
 
   if (session) {
     const from = (location.state as { from?: string } | null)?.from ?? '/'

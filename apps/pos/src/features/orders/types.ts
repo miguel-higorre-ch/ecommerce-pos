@@ -3,6 +3,7 @@ import type { Database } from '@storeops/shared'
 type OrderRow = Database['public']['Tables']['orders']['Row']
 type OrderItemRow = Database['public']['Tables']['order_items']['Row']
 type OrderPaymentRow = Database['public']['Tables']['order_payments']['Row']
+export type StoreCollectionMethod = Extract<Database['public']['Enums']['payment_method'], 'CASH' | 'QR' | 'CARD'>
 
 export type PaymentStatus =
   'pending' | 'proof_submitted' | 'paid' | 'rejected' | 'cancelled' | 'expired'

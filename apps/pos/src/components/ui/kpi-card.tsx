@@ -26,7 +26,7 @@ export function KpiCard({
       className={cn(
         'flex flex-col gap-[7px] rounded-[9px] border px-[13px] py-[12px]',
         isAlert
-          ? 'border-accent-border-alert bg-surface-alert-card'
+          ? 'border-warning-border bg-warning-bg'
           : 'border-line bg-surface',
         className,
       )}
@@ -37,7 +37,7 @@ export function KpiCard({
           <div
             className={cn(
               'flex size-[28px] shrink-0 items-center justify-center rounded-[7px]',
-              isAlert ? 'bg-accent-tint' : 'bg-surface-chip',
+              isAlert ? 'bg-white/70' : 'bg-surface-chip',
             )}
           >
             <img alt="" className="size-[16px]" src={iconSrc} />
@@ -47,7 +47,7 @@ export function KpiCard({
       <p
         className={cn(
           'font-numeric text-[24px] font-semibold leading-tight tracking-[-0.02em]',
-          isAlert ? 'text-accent-text' : 'text-ink',
+          isAlert ? 'text-warning-text' : 'text-ink',
         )}
       >
         {value}

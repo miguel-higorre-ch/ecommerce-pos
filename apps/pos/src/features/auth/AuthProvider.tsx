@@ -95,13 +95,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(
     async (email: string, password: string): Promise<{ error: string | null }> => {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) {
-        return { error: t('login.error') }
+      setIsLoading(true)
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+        if (error) {
+          return { error: t('login.error') }
+        }
+        setSession(data.session)
+        if (data.session?.user) await loadProfile(data.session.user.id)
+        return { error: null }
+      } finally {
+        setIsLoading(false)
       }
-      setSession(data.session)
-      if (data.session?.user) await loadProfile(data.session.user.id)
-      return { error: null }
     },
     [loadProfile],
   )
