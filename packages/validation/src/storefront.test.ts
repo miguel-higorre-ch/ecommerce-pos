@@ -4,6 +4,7 @@ import {
   createOrderPayloadSchema,
   createOrderRequestSchema,
   MAX_ORDER_ITEMS,
+  storefrontPaymentSettingsSchema,
 } from './storefront'
 
 const validPickup = {
@@ -245,5 +246,121 @@ describe('createOrderRequestSchema', () => {
     })
 
     expect(result.success).toBe(false)
+  })
+})
+
+describe('storefrontPaymentSettingsSchema', () => {
+  const validSettings = {
+    paymentMethodsEnabled: ['manual_qr', 'manual_transfer', 'pay_at_store'],
+    bankAccounts: [
+      {
+        name: 'Banco Nacional de Bolivia',
+        accountType: 'checking' as const,
+        accountNumber: '1234567890',
+        holderName: 'Ferretería El Tornillo S.R.L.',
+        holderCi: '1234567 LP',
+      },
+    ],
+    qrImagePath:
+      'http://127.0.0.1:54321/storage/v1/object/public/storefront-assets/payment-qr/qr-1.png',
+    pickupAddress: 'Av. Principal #123, Zona Central, La Paz',
+    whatsappNumber: '+59171234567',
+  }
+
+  it('accepts a complete payment settings configuration', () => {
+    expect(storefrontPaymentSettingsSchema.safeParse(validSettings).success).toBe(true)
+  })
+
+  it('allows pay at store without QR or bank accounts', () => {
+    const result = storefrontPaymentSettingsSchema.safeParse({
+      ...validSettings,
+      paymentMethodsEnabled: ['pay_at_store'],
+      bankAccounts: [],
+      qrImagePath: '',
+      whatsappNumber: '',
+    })
+
+    expect(result.success).toBe(true)
+  })
+
+  it('requires at least one enabled payment method', () => {
+    const result = storefrontPaymentSettingsSchema.safeParse({
+      ...validSettings,
+      paymentMethodsEnabled: [],
+    })
+
+    expect(result.success).toBe(false)
+  })
+
+  it('requires a valid QR URL when QR payment is enabled', () => {
+    const missing = storefrontPaymentSettingsSchema.safeParse({
+      ...validSettings,
+      qrImagePath: '',
+    })
+    const invalid = storefrontPaymentSettingsSchema.safeParse({
+      ...validSettings,
+      qrImagePath: 'no-es-una-url',
+    })
+    const ftp = storefrontPaymentSettingsSchema.safeParse({
+      ...validSettings,
+      qrImagePath: 'ftp://example.com/qr.png',
+    })
+
+    expect(missing.success).toBe(false)
+    if (!missing.success) {
+      expect(missing.error.issues[0]?.path).toEqual(['qrImagePath'])
+    }
+    expect(invalid.success).toBe(false)
+    expect(ftp.success).toBe(false)
+  })
+
+  it('requires a bank account when bank transfer is enabled', () => {
+    const result = storefrontPaymentSettingsSchema.safeParse({
+      ...validSettings,
+      bankAccounts: [],
+    })
+
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues[0]?.path).toEqual(['bankAccounts'])
+    }
+  })
+
+  it('validates bank account fields', () => {
+    const missingField = storefrontPaymentSettingsSchema.safeParse({
+      ...validSettings,
+      bankAccounts: [{ ...validSettings.bankAccounts[0], accountNumber: '   ' }],
+    })
+    const invalidType = storefrontPaymentSettingsSchema.safeParse({
+      ...validSettings,
+      bankAccounts: [{ ...validSettings.bankAccounts[0], accountType: 'crypto' }],
+    })
+
+    expect(missingField.success).toBe(false)
+    expect(invalidType.success).toBe(false)
+  })
+
+  it('requires a pickup address', () => {
+    const result = storefrontPaymentSettingsSchema.safeParse({
+      ...validSettings,
+      pickupAddress: '  ',
+    })
+
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues[0]?.path).toEqual(['pickupAddress'])
+    }
+  })
+
+  it('rejects an invalid WhatsApp number', () => {
+    const result = storefrontPaymentSettingsSchema.safeParse({
+      ...validSettings,
+      whatsappNumber: '12-34',
+    })
+
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues[0]?.path).toEqual(['whatsappNumber'])
+    }
   })
 })

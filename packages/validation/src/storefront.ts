@@ -157,3 +157,88 @@ export const createOrderResultSchema = z.object({
 })
 
 export type CreateOrderResult = z.infer<typeof createOrderResultSchema>
+
+export const BANK_ACCOUNT_TYPES = ['checking', 'savings'] as const
+export type BankAccountType = (typeof BANK_ACCOUNT_TYPES)[number]
+
+const qrImageUrlSchema = z.union([
+  z.literal(''),
+  z
+    .string()
+    .trim()
+    .max(1000, 'La URL del QR es demasiado larga')
+    .url('La URL del QR no es válida')
+    .refine((value) => /^https?:\/\//i.test(value), 'La URL del QR debe usar http o https'),
+])
+
+export const bankAccountSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, 'El banco es obligatorio')
+    .max(120, 'El nombre del banco es demasiado largo'),
+  accountType: z.enum(BANK_ACCOUNT_TYPES),
+  accountNumber: z
+    .string()
+    .trim()
+    .min(1, 'El número de cuenta es obligatorio')
+    .max(60, 'El número de cuenta es demasiado largo'),
+  holderName: z
+    .string()
+    .trim()
+    .min(1, 'El titular es obligatorio')
+    .max(160, 'El nombre del titular es demasiado largo'),
+  holderCi: z
+    .string()
+    .trim()
+    .min(1, 'El CI/NIT del titular es obligatorio')
+    .max(40, 'El CI/NIT del titular es demasiado largo'),
+})
+
+export const storefrontPaymentSettingsSchema = z
+  .object({
+    paymentMethodsEnabled: z
+      .array(z.enum(CHECKOUT_PAYMENT_METHODS))
+      .min(1, 'Selecciona al menos un método de pago')
+      .refine(
+        (methods) => new Set(methods).size === methods.length,
+        'No repitas métodos de pago',
+      ),
+    bankAccounts: z
+      .array(bankAccountSchema)
+      .max(20, 'No puedes agregar más de 20 cuentas bancarias'),
+    qrImagePath: qrImageUrlSchema,
+    pickupAddress: z
+      .string()
+      .trim()
+      .min(1, 'La dirección de retiro es obligatoria')
+      .max(300, 'La dirección de retiro es demasiado larga'),
+    whatsappNumber: z
+      .string()
+      .trim()
+      .max(30, 'El número de WhatsApp es demasiado largo')
+      .refine(
+        (value) => value === '' || (digitCount(value) >= 7 && digitCount(value) <= 15),
+        'Ingresa un WhatsApp válido (entre 7 y 15 dígitos)',
+      ),
+  })
+  .superRefine((value, context) => {
+    if (value.paymentMethodsEnabled.includes('manual_qr') && value.qrImagePath === '') {
+      context.addIssue({
+        code: 'custom',
+        path: ['qrImagePath'],
+        message: 'Sube una imagen QR para habilitar el pago con QR',
+      })
+    }
+
+    if (value.paymentMethodsEnabled.includes('manual_transfer') && value.bankAccounts.length === 0) {
+      context.addIssue({
+        code: 'custom',
+        path: ['bankAccounts'],
+        message: 'Agrega al menos una cuenta bancaria para habilitar transferencias',
+      })
+    }
+  })
+
+export type BankAccountInput = z.infer<typeof bankAccountSchema>
+export type StorefrontPaymentSettingsInput = z.infer<typeof storefrontPaymentSettingsSchema>
