@@ -282,13 +282,13 @@ export function SalesReportTab({
               value={methodFilter}
               onChange={(value) => setMethodFilter(value as PaymentMethod | 'ALL')}
               options={methodOptions}
-              className="w-[135px]"
+              className="w-[155px]"
             />
             <FilterSelect
               value={comprobanteFilter}
               onChange={(value) => setComprobanteFilter(value as ComprobanteType | 'ALL')}
               options={comprobanteOptions}
-              className="w-[155px]"
+              className="w-[170px]"
             />
             {cashiers.length > 1 && (
               <FilterSelect
