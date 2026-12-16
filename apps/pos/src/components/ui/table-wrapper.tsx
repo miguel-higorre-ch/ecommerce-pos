@@ -85,7 +85,7 @@ export function TableWrapper({
   )
 
   const Thead = ({ children }: { children: ReactNode }) => (
-    <thead className="border-b border-line bg-surface-table-head text-[10px] font-bold uppercase text-ink-secondary">
+    <thead className="sticky top-0 z-10 border-b border-line bg-surface-table-head text-[10px] font-bold uppercase text-ink-secondary">
       {children}
     </thead>
   )
@@ -97,7 +97,7 @@ export function TableWrapper({
   )
 
   const Th = ({ children, align = 'left', width, className, hidden }: { children: ReactNode; align?: 'left' | 'center' | 'right'; width?: string; className?: string; hidden?: boolean }) => (
-    <th className={cn('px-3 py-2.5', width, align === 'right' && 'text-right', align === 'center' && 'text-center', className, hidden && 'hidden')}>
+    <th className={cn('px-3 py-2', width, align === 'right' && 'text-right', align === 'center' && 'text-center', className, hidden && 'hidden')}>
       {children}
     </th>
   )
@@ -109,7 +109,7 @@ export function TableWrapper({
   )
 
   const Td = ({ children, align = 'left', className, hidden }: { children: ReactNode; align?: 'left' | 'center' | 'right'; className?: string; hidden?: boolean }) => (
-    <td className={cn('px-3 py-2.5', align === 'right' && 'text-right', align === 'center' && 'text-center', className, hidden && 'hidden')}>
+    <td className={cn('px-3 py-2', align === 'right' && 'text-right', align === 'center' && 'text-center', className, hidden && 'hidden')}>
       {children}
     </td>
   )

@@ -163,7 +163,7 @@ export function SalesReportTab({
       createColumn('monto_neto', t('reports.fiscal.neto'), { className: 'font-numeric', align: 'right', width: 'w-[120px]' }),
       createColumn('monto_iva', t('reports.fiscal.iva'), { className: 'font-numeric', align: 'right', width: 'w-[120px]' }),
       createColumn('total', t('pos.total'), { className: 'font-numeric font-semibold', align: 'right', width: 'w-[120px]' }),
-      createColumn('actions', '', { align: 'right', width: 'w-[80px]' }),
+      createColumn('actions', t('catalog.table.actions'), { align: 'right', width: 'w-[100px]' }),
     ],
     [t],
   )

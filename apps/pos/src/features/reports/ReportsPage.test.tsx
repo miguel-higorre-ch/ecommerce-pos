@@ -192,6 +192,7 @@ describe('ReportsPage', () => {
     expect(screen.getByRole('tab', { name: 'Caja' })).toBeInTheDocument()
 
     expect(screen.getByText('V-0001')).toBeInTheDocument()
+    expect(screen.getAllByRole('option', { name: 'Todos los métodos' })).toHaveLength(1)
 
     // Switch to Simulador tributario tab
     fireEvent.click(screen.getByRole('tab', { name: 'Simulador tributario' }))

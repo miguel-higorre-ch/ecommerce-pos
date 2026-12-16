@@ -61,7 +61,7 @@ export function ProductsPage() {
       createColumn('salePrice', t('catalog.table.salePrice'), { className: 'font-numeric font-medium', align: 'right', width: 'w-[120px]' }),
       createColumn('minimumStock', t('catalog.table.minimumStock'), { className: 'font-numeric', align: 'right', width: 'w-[120px]' }),
       createColumn('status', t('catalog.table.status'), { width: 'w-[100px]' }),
-      createColumn('actions', '', { align: 'right', width: 'w-[160px]' }),
+      createColumn('actions', t('catalog.table.actions'), { align: 'right', width: 'w-[160px]' }),
     ],
     [t],
   )

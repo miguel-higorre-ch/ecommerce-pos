@@ -50,7 +50,7 @@ export function SalesPage() {
         align: 'right',
         width: 'w-[120px]',
       }),
-      createColumn('actions', '', { align: 'right', width: 'w-[80px]' }),
+      createColumn('actions', t('catalog.table.actions'), { align: 'right', width: 'w-[100px]' }),
     ],
     [t],
   )

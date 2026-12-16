@@ -285,7 +285,7 @@ export function PosPage() {
                 <span>UNIDAD</span>
                 <span>STOCK</span>
                 <span>PRECIO</span>
-                <span className="sr-only">Agregar</span>
+                <span>{t('catalog.table.actions')}</span>
               </div>
 
               <div className="divide-y divide-line">
