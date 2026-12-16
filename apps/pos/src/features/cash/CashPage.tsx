@@ -1,11 +1,15 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatCurrency } from '@storeops/shared'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { PageHeader } from '@/components/ui/page-header'
 import { Select } from '@/components/ui/select'
+import { TableSkeleton } from '@/components/ui/skeleton'
+import { TableWrapper, createColumn } from '@/components/ui/table-wrapper'
 import { Textarea } from '@/components/ui/textarea'
 import { t } from '@/lib/i18n'
 import { MOVEMENT_LABEL, SESSION_STATUS_LABEL } from './labels'
@@ -59,6 +63,38 @@ export function CashPage() {
     countedCash.trim() === '' || Number.isNaN(countedValue)
       ? null
       : varianceFor(countedValue, expected)
+
+  const sessionColumns = useMemo(
+    () => [
+      createColumn('openedAt', t('cash.openedAt'), { width: 'w-[180px]' }),
+      createColumn('status', t('cash.statusLabel'), { width: 'w-[120px]' }),
+      createColumn('opening', t('cash.opening'), {
+        className: 'font-numeric',
+        align: 'right',
+        width: 'w-[120px]',
+      }),
+      createColumn('expected', t('cash.expected'), {
+        className: 'font-numeric',
+        align: 'right',
+        width: 'w-[120px]',
+      }),
+      createColumn('counted', t('cash.counted'), {
+        className: 'font-numeric',
+        align: 'right',
+        width: 'w-[120px]',
+      }),
+      createColumn('variance', t('cash.variance'), {
+        className: 'font-numeric',
+        align: 'right',
+        width: 'w-[140px]',
+      }),
+      createColumn('actions', t('catalog.table.actions'), {
+        align: 'right',
+        width: 'w-[100px]',
+      }),
+    ],
+    [],
+  )
 
   const handleOpen = async () => {
     setOpenError(null)
@@ -116,13 +152,11 @@ export function CashPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="eyebrow">OPERACIÓN / ARQUEO</p>
-        <h1 className="text-[28px] font-bold tracking-[-0.03em] text-ink md:text-[34px]">
-          {t('cash.title')}
-        </h1>
-        <p className="text-[13px] text-ink-secondary">{t('cash.subtitle')}</p>
-      </div>
+      <PageHeader
+        eyebrow="OPERACIÓN / ARQUEO"
+        title={t('cash.title')}
+        subtitle={t('cash.subtitle')}
+      />
 
       {active.isLoading ? (
         <p className="text-[13px] text-ink-secondary">{t('common.loading')}</p>
@@ -389,72 +423,67 @@ export function CashPage() {
         </Card>
       )}
 
-      <Card>
+      <Card className="overflow-hidden">
         <CardHeader>
           <CardTitle>{t('cash.recent')}</CardTitle>
         </CardHeader>
         <CardContent>
           {sessions.isLoading ? (
-            <p className="text-[13px] text-ink-secondary">{t('common.loading')}</p>
+            <TableSkeleton
+              headerLabel="SESIONES DE CAJA"
+              rows={4}
+              className="rounded-none border-0"
+            />
           ) : sessions.error ? (
             <p className="text-[13px] text-danger-text">{t('cash.actionError')}</p>
           ) : (sessions.data ?? []).length === 0 ? (
-            <p className="text-[13px] text-ink-secondary">{t('cash.emptySessions')}</p>
+            <EmptyState message={t('cash.emptySessions')} size="sm" />
           ) : (
-            <div className="overflow-x-auto rounded-[8px] border border-line">
-              <table className="w-full text-left text-[12px]">
-                <thead className="border-b border-line bg-surface-subtle text-[10px] font-bold uppercase text-ink-secondary">
-                  <tr>
-                    <th className="px-3 py-2.5">{t('cash.openedAt')}</th>
-                    <th className="px-3 py-2.5">{t('cash.statusLabel')}</th>
-                    <th className="px-3 py-2.5 text-right">{t('cash.opening')}</th>
-                    <th className="px-3 py-2.5 text-right">{t('cash.expected')}</th>
-                    <th className="px-3 py-2.5 text-right">{t('cash.counted')}</th>
-                    <th className="px-3 py-2.5 text-right">{t('cash.variance')}</th>
-                    <th className="px-3 py-2.5 text-right">{t('catalog.table.actions')}</th>
+            <TableWrapper
+              columns={sessionColumns}
+              showRowCount
+              rowCount={sessions.data?.length ?? 0}
+            >
+              <tbody className="divide-y divide-line">
+                {(sessions.data ?? []).map((row) => (
+                  <tr key={row.id} className="transition-colors hover:bg-surface-hover">
+                    <td className="px-3 py-2.5 text-ink-secondary">
+                      {dateFormatter.format(new Date(row.opened_at))}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <span
+                        className={
+                          row.status === 'OPEN'
+                            ? 'rounded-[5px] bg-success-bg px-2 py-1 text-[11px] font-semibold text-success-text'
+                            : 'rounded-[5px] bg-surface-muted px-2 py-1 text-[11px] font-semibold text-ink-tertiary'
+                        }
+                      >
+                        {t(SESSION_STATUS_LABEL[row.status])}
+                      </span>
+                    </td>
+                    <td className="font-numeric px-3 py-2.5 text-right text-ink-secondary">
+                      {formatCurrency(row.opening_float)}
+                    </td>
+                    <td className="font-numeric px-3 py-2.5 text-right text-ink-secondary">
+                      {row.expected_cash === null ? '—' : formatCurrency(row.expected_cash)}
+                    </td>
+                    <td className="font-numeric px-3 py-2.5 text-right text-ink-secondary">
+                      {row.counted_cash === null ? '—' : formatCurrency(row.counted_cash)}
+                    </td>
+                    <td className="font-numeric px-3 py-2.5 text-right font-medium text-ink">
+                      {varianceText(row.variance)}
+                    </td>
+                    <td className="px-3 py-2.5 text-right">
+                      <Link to={`/cash/sessions/${row.id}`}>
+                        <Button variant="ghost" size="sm">
+                          {t('cash.view')}
+                        </Button>
+                      </Link>
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {(sessions.data ?? []).map((row) => (
-                    <tr key={row.id} className="hover:bg-canvas">
-                      <td className="px-3 py-2.5 text-ink-secondary">
-                        {dateFormatter.format(new Date(row.opened_at))}
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <span
-                          className={
-                            row.status === 'OPEN'
-                              ? 'rounded-[5px] bg-success-bg px-2 py-1 text-[11px] font-semibold text-success-text'
-                              : 'rounded-[5px] bg-surface-muted px-2 py-1 text-[11px] font-semibold text-ink-tertiary'
-                          }
-                        >
-                          {t(SESSION_STATUS_LABEL[row.status])}
-                        </span>
-                      </td>
-                      <td className="font-numeric px-3 py-2.5 text-right text-ink-secondary">
-                        {formatCurrency(row.opening_float)}
-                      </td>
-                      <td className="font-numeric px-3 py-2.5 text-right text-ink-secondary">
-                        {row.expected_cash === null ? '—' : formatCurrency(row.expected_cash)}
-                      </td>
-                      <td className="font-numeric px-3 py-2.5 text-right text-ink-secondary">
-                        {row.counted_cash === null ? '—' : formatCurrency(row.counted_cash)}
-                      </td>
-                      <td className="font-numeric px-3 py-2.5 text-right font-medium text-ink">
-                        {varianceText(row.variance)}
-                      </td>
-                      <td className="px-3 py-2.5 text-right">
-                        <Link to={`/cash/sessions/${row.id}`}>
-                          <Button variant="ghost" size="sm">
-                            {t('cash.view')}
-                          </Button>
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </TableWrapper>
           )}
         </CardContent>
       </Card>
