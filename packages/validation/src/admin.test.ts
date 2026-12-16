@@ -41,4 +41,27 @@ describe('storeSettingsSchema', () => {
     })
     expect(res.success).toBe(true)
   })
+
+  it('accepts valid http/https or empty storefrontUrl and rejects invalid protocols', () => {
+    expect(
+      storeSettingsSchema.safeParse({
+        ...baseSettings,
+        storefrontUrl: 'https://tienda.ferronorte.bo',
+      }).success,
+    ).toBe(true)
+
+    expect(
+      storeSettingsSchema.safeParse({
+        ...baseSettings,
+        storefrontUrl: '',
+      }).success,
+    ).toBe(true)
+
+    expect(
+      storeSettingsSchema.safeParse({
+        ...baseSettings,
+        storefrontUrl: 'javascript:alert(1)',
+      }).success,
+    ).toBe(false)
+  })
 })

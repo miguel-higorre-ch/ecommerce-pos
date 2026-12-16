@@ -7,6 +7,7 @@ import boxIcon from '@/assets/icons/box.svg'
 import cartActiveIcon from '@/assets/icons/cart-active.svg'
 import cartIcon from '@/assets/icons/cart.svg'
 import chartIcon from '@/assets/icons/chart.svg'
+import globeIcon from '@/assets/icons/globe.svg'
 import gridIcon from '@/assets/icons/grid.svg'
 import markIcon from '@/assets/icons/mark.svg'
 import receiptIcon from '@/assets/icons/receipt.svg'
@@ -14,6 +15,7 @@ import settingsIcon from '@/assets/icons/settings.svg'
 import truckIcon from '@/assets/icons/truck.svg'
 import userIcon from '@/assets/icons/user.svg'
 import { Button } from '@/components/ui/button'
+import { useAdminStoreSettings } from '@/features/admin/queries'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { t, type MessageKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -124,6 +126,15 @@ export function AppLayout() {
   const currentSection = resolveBreadcrumbLabel(pathname)
   const isPosRoute = pathname === '/pos'
   const [sidebarHidden, setSidebarHidden] = useState(false)
+
+  const settingsQuery = useAdminStoreSettings()
+  const storefrontUrl = settingsQuery.data?.storefront_url ?? import.meta.env.VITE_STOREFRONT_URL ?? ''
+
+  const handleOpenStorefront = () => {
+    if (storefrontUrl) {
+      window.open(storefrontUrl, '_blank', 'noopener,noreferrer')
+    }
+  }
 
   return (
     <div className="flex min-h-full bg-canvas text-ink">
@@ -243,6 +254,18 @@ export function AppLayout() {
               <span className="font-semibold text-ink">{currentSection}</span>
             </div>
           </div>
+
+          {storefrontUrl && (
+            <Button
+              variant="ghost"
+              className="flex items-center gap-1.5 rounded-[7px] px-3 py-1.5 text-[12px] text-ink-secondary hover:text-brand hover:bg-brand/5"
+              onClick={handleOpenStorefront}
+              aria-label={t('nav.storefront')}
+            >
+              <img alt="" className="size-[18px] shrink-0" src={globeIcon} />
+              <span className="hidden sm:inline-block font-medium">{t('nav.storefront')}</span>
+            </Button>
+          )}
 
           <div className="flex items-center gap-3">
             <div className="hidden items-center gap-2 sm:flex">

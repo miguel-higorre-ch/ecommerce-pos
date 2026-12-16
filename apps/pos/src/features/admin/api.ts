@@ -76,6 +76,7 @@ export async function updateStoreSettings(
           ? 'NOTA_VENTA_INTERNA'
           : input.tipoComprobanteDefault,
       siat_environment: input.siatEnvironment,
+      storefront_url: input.storefrontUrl?.trim() || null,
       updated_by: updatedBy,
     })
     .eq('id', true)

@@ -29,6 +29,7 @@ const defaultValues: StoreSettingsInput = {
   billingMode: 'INTERNAL_ONLY',
   tipoComprobanteDefault: 'NOTA_VENTA_INTERNA',
   siatEnvironment: 'TEST',
+  storefrontUrl: undefined,
 }
 
 export function StoreSettingsTab() {
@@ -71,6 +72,7 @@ export function StoreSettingsTab() {
       billingMode: settings.billing_mode,
       tipoComprobanteDefault: settings.tipo_comprobante_default,
       siatEnvironment: settings.siat_environment,
+      storefrontUrl: settings.storefront_url ?? undefined,
     })
   }, [settings, reset])
 
@@ -155,6 +157,29 @@ export function StoreSettingsTab() {
           <div className="space-y-1">
             <Label htmlFor="receiptFooter">{t('admin.settings.receiptFooter')}</Label>
             <Textarea id="receiptFooter" rows={2} {...register('receiptFooter')} />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t('admin.settings.storefrontSection')}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-1">
+            <Label htmlFor="storefrontUrl">
+              {t('admin.settings.storefrontUrl')} <span className="text-danger-text">*</span>
+            </Label>
+            <Input
+              id="storefrontUrl"
+              type="url"
+              placeholder={t('admin.settings.storefrontUrlPlaceholder')}
+              {...register('storefrontUrl')}
+            />
+            {errors.storefrontUrl ? (
+              <p className="text-[12px] font-medium text-danger-text">{errors.storefrontUrl.message}</p>
+            ) : null}
+            <p className="text-[12px] text-ink-tertiary">{t('admin.settings.storefrontUrlHint')}</p>
           </div>
         </CardContent>
       </Card>

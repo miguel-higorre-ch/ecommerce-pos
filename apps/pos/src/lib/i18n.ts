@@ -18,6 +18,7 @@ export const es = {
   'nav.cash': 'Caja',
   'nav.reports': 'Reportes',
   'nav.admin': 'Administración',
+  'nav.storefront': 'Ir a la tienda online',
   'nav.signOut': 'Cerrar sesión',
 
   'login.title': 'Iniciar sesión',
@@ -685,6 +686,11 @@ export const es = {
   'admin.settings.siatEnvironment': 'Ambiente SIAT',
   'admin.settings.siatEnvironment.TEST': 'Piloto / Pruebas (TEST)',
   'admin.settings.siatEnvironment.PRODUCTION': 'Producción',
+  'admin.settings.storefrontSection': 'Tienda online (e-commerce)',
+  'admin.settings.storefrontUrl': 'URL del e-commerce',
+  'admin.settings.storefrontUrlPlaceholder': 'https://tienda.ejemplo.com',
+  'admin.settings.storefrontUrlHint':
+    'Si se deja vacía, el enlace directo del POS usará la variable VITE_STOREFRONT_URL cuando esté configurada.',
   'admin.settings.save': 'Guardar configuración',
   'admin.settings.saving': 'Guardando…',
   'admin.settings.saved': 'Configuración guardada y registrada en auditoría.',
