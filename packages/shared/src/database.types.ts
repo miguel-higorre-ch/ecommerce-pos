@@ -3,7 +3,25 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "audit_logs": {
                   Row: {
@@ -313,14 +331,14 @@ isOneToOne: false
                   ]
                 },"order_payments": {
                   Row: {
-                    "amount": number,"collection_method": Database["public"]["Enums"]["payment_method"] | null,"created_at": string,"id": string,"order_id": string,"proof_path": string | null,"provider": string,"provider_ref": string | null,"reject_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": string
+                    "amount": number,"collection_method": Database["public"]['Enums']["payment_method"] | null,"created_at": string,"id": string,"order_id": string,"proof_path": string | null,"provider": string,"provider_ref": string | null,"reject_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"collection_method"?: Database["public"]["Enums"]["payment_method"] | null,"created_at"?: string,"id"?: string,"order_id": string,"proof_path"?: string | null,"provider": string,"provider_ref"?: string | null,"reject_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
+                    "amount": number,"collection_method"?: Database["public"]['Enums']["payment_method"] | null,"created_at"?: string,"id"?: string,"order_id": string,"proof_path"?: string | null,"provider": string,"provider_ref"?: string | null,"reject_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
                   }
                   Update: {
-                    "amount"?: number,"collection_method"?: Database["public"]["Enums"]["payment_method"] | null,"created_at"?: string,"id"?: string,"order_id"?: string,"proof_path"?: string | null,"provider"?: string,"provider_ref"?: string | null,"reject_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
+                    "amount"?: number,"collection_method"?: Database["public"]['Enums']["payment_method"] | null,"created_at"?: string,"id"?: string,"order_id"?: string,"proof_path"?: string | null,"provider"?: string,"provider_ref"?: string | null,"reject_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
                   }
                   Relationships: [
                     {
@@ -833,14 +851,14 @@ isOneToOne: false
                   ]
                 },"store_settings": {
                   Row: {
-                    "address": string | null,"allow_negative_stock": boolean,"billing_mode": Database["public"]['Enums']["billing_mode"],"created_at": string,"currency": string,"email": string | null,"id": boolean,"iva_rate": number,"legal_name": string | null,"manager_discount_limit": number,"metodo_valuacion_inventario": string,"phone": string | null,"receipt_footer": string | null,"siat_environment": Database["public"]['Enums']["siat_environment"],"store_name": string,"tax_id": string | null,"timezone": string,"tipo_comprobante_default": Database["public"]['Enums']["comprobante_type"],"updated_at": string,"updated_by": string | null
+                    "address": string | null,"allow_negative_stock": boolean,"billing_mode": Database["public"]['Enums']["billing_mode"],"created_at": string,"currency": string,"email": string | null,"id": boolean,"iva_rate": number,"legal_name": string | null,"manager_discount_limit": number,"metodo_valuacion_inventario": string,"phone": string | null,"receipt_footer": string | null,"siat_environment": Database["public"]['Enums']["siat_environment"],"store_name": string,"storefront_url": string | null,"tax_id": string | null,"timezone": string,"tipo_comprobante_default": Database["public"]['Enums']["comprobante_type"],"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"allow_negative_stock"?: boolean,"billing_mode"?: Database["public"]['Enums']["billing_mode"],"created_at"?: string,"currency"?: string,"email"?: string | null,"id"?: boolean,"iva_rate"?: number,"legal_name"?: string | null,"manager_discount_limit"?: number,"metodo_valuacion_inventario"?: string,"phone"?: string | null,"receipt_footer"?: string | null,"siat_environment"?: Database["public"]['Enums']["siat_environment"],"store_name"?: string,"tax_id"?: string | null,"timezone"?: string,"tipo_comprobante_default"?: Database["public"]['Enums']["comprobante_type"],"updated_at"?: string,"updated_by"?: string | null
+                    "address"?: string | null,"allow_negative_stock"?: boolean,"billing_mode"?: Database["public"]['Enums']["billing_mode"],"created_at"?: string,"currency"?: string,"email"?: string | null,"id"?: boolean,"iva_rate"?: number,"legal_name"?: string | null,"manager_discount_limit"?: number,"metodo_valuacion_inventario"?: string,"phone"?: string | null,"receipt_footer"?: string | null,"siat_environment"?: Database["public"]['Enums']["siat_environment"],"store_name"?: string,"storefront_url"?: string | null,"tax_id"?: string | null,"timezone"?: string,"tipo_comprobante_default"?: Database["public"]['Enums']["comprobante_type"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"allow_negative_stock"?: boolean,"billing_mode"?: Database["public"]['Enums']["billing_mode"],"created_at"?: string,"currency"?: string,"email"?: string | null,"id"?: boolean,"iva_rate"?: number,"legal_name"?: string | null,"manager_discount_limit"?: number,"metodo_valuacion_inventario"?: string,"phone"?: string | null,"receipt_footer"?: string | null,"siat_environment"?: Database["public"]['Enums']["siat_environment"],"store_name"?: string,"tax_id"?: string | null,"timezone"?: string,"tipo_comprobante_default"?: Database["public"]['Enums']["comprobante_type"],"updated_at"?: string,"updated_by"?: string | null
+                    "address"?: string | null,"allow_negative_stock"?: boolean,"billing_mode"?: Database["public"]['Enums']["billing_mode"],"created_at"?: string,"currency"?: string,"email"?: string | null,"id"?: boolean,"iva_rate"?: number,"legal_name"?: string | null,"manager_discount_limit"?: number,"metodo_valuacion_inventario"?: string,"phone"?: string | null,"receipt_footer"?: string | null,"siat_environment"?: Database["public"]['Enums']["siat_environment"],"store_name"?: string,"storefront_url"?: string | null,"tax_id"?: string | null,"timezone"?: string,"tipo_comprobante_default"?: Database["public"]['Enums']["comprobante_type"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -902,7 +920,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Relationships: [
-
+                    
                   ]
                 },"storefront_products": {
                   Row: {
@@ -1031,7 +1049,9 @@ isOneToOne: false
 { Args: { "p_public_token": string }; Returns: Json
                            },
 "mark_paid_at_store":
-{ Args: { "p_order_id": string,"p_payment_method"?: Database["public"]["Enums"]["payment_method"] }; Returns: string
+{ Args: { "p_order_id": string }; Returns: string
+                           } |
+{ Args: { "p_order_id": string,"p_payment_method": Database["public"]['Enums']["payment_method"] }; Returns: string
                            },
 "open_cash_session":
 { Args: { "p_notes"?: string,"p_opening_float": number }; Returns: {
@@ -1140,6 +1160,9 @@ isOneToOne: false
                            },
 "update_purchase_order":
 { Args: { "p_items": Json,"p_notes": string,"p_order_id": string,"p_supplier_id": string,"p_supplier_reference": string }; Returns: string
+                           },
+"write_audit_log":
+{ Args: { "p_action": string,"p_after_data"?: Json,"p_before_data"?: Json,"p_entity_id": string,"p_entity_type": string,"p_metadata"?: Json }; Returns: undefined
                            }
           }
           Enums: {
@@ -1257,7 +1280,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
           Enums: {
             "app_role": ["ADMIN", "MANAGER", "CASHIER", "INVENTORY_CLERK"],"billing_mode": ["INTERNAL_ONLY", "SIAT"],"cash_movement_type": ["IN", "OUT", "SALE", "REFUND"],"cash_session_status": ["OPEN", "CLOSED"],"comprobante_type": ["NOTA_VENTA_INTERNA", "FACTURA_SIAT"],"inventory_movement_type": ["OPENING", "PURCHASE", "SALE", "RETURN", "ADJUSTMENT", "DAMAGE", "REVERSAL"],"payment_method": ["CASH", "CARD", "QR", "TRANSFER"],"po_status": ["DRAFT", "SUBMITTED", "PARTIAL", "RECEIVED", "CANCELLED"],"sale_channel": ["POS", "ONLINE"],"sale_status": ["COMPLETED", "VOIDED"],"siat_environment": ["TEST", "PRODUCTION"],"stock_count_status": ["DRAFT", "CONFIRMED", "CANCELLED"]
           }

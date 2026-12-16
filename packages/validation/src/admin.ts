@@ -7,6 +7,21 @@ const optionalEmail = z
   .union([z.string().trim().email('Correo inválido').max(200), z.literal('')])
   .optional()
 
+const optionalHttpUrl = z
+  .union([
+    z.literal(''),
+    z
+      .string()
+      .trim()
+      .max(500, 'La URL de la tienda es demasiado larga')
+      .url('La URL de la tienda no es válida')
+      .refine(
+        (value) => /^https?:\/\//i.test(value),
+        'La URL de la tienda debe usar http o https',
+      ),
+  ])
+  .optional()
+
 export const profileUpdateSchema = z.object({
   role: z.enum(ROLES),
   isActive: z.boolean(),
@@ -37,6 +52,7 @@ export const storeSettingsSchema = z
     billingMode: z.enum(['INTERNAL_ONLY', 'SIAT']),
     tipoComprobanteDefault: z.enum(['NOTA_VENTA_INTERNA', 'FACTURA_SIAT']),
     siatEnvironment: z.enum(['TEST', 'PRODUCTION']),
+    storefrontUrl: optionalHttpUrl,
   })
   .superRefine((value, context) => {
     if (value.billingMode === 'INTERNAL_ONLY' && value.tipoComprobanteDefault !== 'NOTA_VENTA_INTERNA') {

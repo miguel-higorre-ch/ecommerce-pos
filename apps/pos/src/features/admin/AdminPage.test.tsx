@@ -24,6 +24,7 @@ const mockAdminStoreSettings = vi.hoisted(() => ({
   billing_mode: 'INTERNAL_ONLY',
   tipo_comprobante_default: 'NOTA_VENTA_INTERNA',
   siat_environment: 'TEST',
+  storefront_url: 'https://tienda.ferronorte.bo',
   updated_by: null,
   created_at: '2026-12-01T00:00:00.000Z',
   updated_at: '2026-12-01T00:00:00.000Z',
@@ -161,8 +162,37 @@ describe('AdminPage', () => {
     ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Auditoría' }))
-    expect(screen.getByText('STORE_SETTINGS_UPDATED')).toBeInTheDocument()
-    expect(screen.getByRole('cell', { name: 'store_settings' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Fecha y hora' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Usuario' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'ID de registro' })).toBeInTheDocument()
+    expect(screen.getByText('Configuración de tienda actualizada')).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: 'Configuración de tienda' })).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: 'Configuración única' })).toBeInTheDocument()
+
+    const entitySelect = screen.getByLabelText('Entidad') as HTMLSelectElement
+    const optionValues = Array.from(entitySelect.options).map((option) => option.value)
+    expect(optionValues).toEqual([
+      '',
+      'store_settings',
+      'storefront_settings',
+      'profiles',
+      'products',
+      'sales',
+      'cash_sessions',
+      'purchase_orders',
+      'inventory_movements',
+      'orders',
+      'siat_settings',
+    ])
+    expect(screen.getByRole('option', { name: 'Pedidos online' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Movimientos de inventario' })).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Buscar'), { target: { value: 'sin-coincidencias' } })
+    expect(
+      screen.getByText('Sin eventos de auditoría en el criterio seleccionado.'),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar' }))
+    expect(screen.getByText('Configuración de tienda actualizada')).toBeInTheDocument()
   })
 
   it('denies non-admin roles', () => {

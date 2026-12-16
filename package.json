@@ -30,7 +30,8 @@
     "@types/aws-lambda": "^8.10.165",
     "esbuild": "^0.28.2",
     "oxlint": "^1.96.0",
-    "prettier": "^3.6.0"
+    "prettier": "^3.6.0",
+    "supabase": "^3.6.0"
   },
   "engines": {
     "node": ">=20"

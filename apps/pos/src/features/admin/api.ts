@@ -7,6 +7,7 @@ import {
   type StoreSettingsInput,
 } from '@storeops/validation'
 import type { Json } from '@storeops/shared'
+import { dateRangeToUtcBounds } from '@/features/reports/utils'
 import { supabase } from '@/lib/supabase'
 import type {
   AuditLogFilters,
@@ -76,6 +77,7 @@ export async function updateStoreSettings(
           ? 'NOTA_VENTA_INTERNA'
           : input.tipoComprobanteDefault,
       siat_environment: input.siatEnvironment,
+      storefront_url: input.storefrontUrl?.trim() || null,
       updated_by: updatedBy,
     })
     .eq('id', true)
@@ -195,8 +197,12 @@ export async function listAuditLogs(filters: AuditLogFilters): Promise<AuditLogW
     .order('created_at', { ascending: false })
     .limit(200)
 
-  if (filters.from) query = query.gte('created_at', `${filters.from}T00:00:00`)
-  if (filters.to) query = query.lte('created_at', `${filters.to}T23:59:59.999`)
+  if (filters.from) {
+    query = query.gte('created_at', dateRangeToUtcBounds(filters.from, filters.from).fromIso)
+  }
+  if (filters.to) {
+    query = query.lte('created_at', dateRangeToUtcBounds(filters.to, filters.to).toIso)
+  }
   if (filters.entityType) query = query.eq('entity_type', filters.entityType)
   if (filters.action.trim()) query = query.ilike('action', `%${filters.action.trim()}%`)
 

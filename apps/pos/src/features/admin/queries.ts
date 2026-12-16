@@ -34,6 +34,7 @@ export function useUpdateProfile() {
       updateProfile(payload.id, { role: payload.role, isActive: payload.isActive }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: adminKeys.profiles })
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'audit'] })
     },
   })
 }

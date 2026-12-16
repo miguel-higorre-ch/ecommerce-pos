@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { TableSkeleton } from '@/components/ui/skeleton'
+import { DEFAULT_STORE_TIMEZONE } from '@/features/reports/utils'
 import { t } from '@/lib/i18n'
 import { useAuditLogs } from '../queries'
 import type { AuditLogFilters } from '../types'
@@ -23,18 +24,76 @@ const initialFilters: AuditLogFilters = {
 const dateFormatter = new Intl.DateTimeFormat('es-BO', {
   dateStyle: 'short',
   timeStyle: 'medium',
+  timeZone: DEFAULT_STORE_TIMEZONE,
 })
 
 const ENTITY_OPTIONS = [
-  'store_settings',
-  'siat_settings',
-  'products',
-  'sales',
-  'cash_sessions',
-  'purchase_orders',
-  'inventory_movements',
-  'profiles',
-]
+  { value: 'store_settings', label: 'Configuración de tienda' },
+  { value: 'storefront_settings', label: 'Configuración de tienda online' },
+  { value: 'profiles', label: 'Usuarios y perfiles' },
+  { value: 'products', label: 'Productos' },
+  { value: 'sales', label: 'Ventas' },
+  { value: 'cash_sessions', label: 'Sesiones de caja' },
+  { value: 'purchase_orders', label: 'Órdenes de compra' },
+  { value: 'inventory_movements', label: 'Movimientos de inventario' },
+  { value: 'orders', label: 'Pedidos online' },
+  { value: 'siat_settings', label: 'Configuración SIAT' },
+] as const
+
+const ENTITY_LABELS: Record<string, string> = Object.fromEntries(
+  ENTITY_OPTIONS.map((option) => [option.value, option.label]),
+)
+
+const ACTION_LABELS: Record<string, string> = {
+  STORE_SETTINGS_UPDATED: 'Configuración de tienda actualizada',
+  SIAT_SETTINGS_UPDATED: 'Configuración SIAT actualizada',
+  STOREFRONT_SETTING_CREATED: 'Ajuste de tienda online creado',
+  STOREFRONT_SETTING_UPDATED: 'Ajuste de tienda online actualizado',
+  STOREFRONT_SETTING_DELETED: 'Ajuste de tienda online eliminado',
+  PROFILE_CREATED: 'Perfil de usuario creado',
+  PROFILE_UPDATED: 'Perfil de usuario actualizado',
+  PRODUCT_CREATED: 'Producto creado',
+  PRODUCT_UPDATED: 'Producto actualizado',
+  PRODUCT_PRICE_UPDATED: 'Precio de producto actualizado',
+  PRODUCT_DELETED: 'Producto eliminado',
+  SALE_CREATED: 'Venta registrada',
+  SALE_UPDATED: 'Venta actualizada',
+  SALE_VOIDED: 'Venta anulada',
+  CASH_SESSION_OPENED: 'Caja abierta',
+  CASH_SESSION_CLOSED: 'Caja cerrada',
+  CASH_SESSION_UPDATED: 'Sesión de caja actualizada',
+  PURCHASE_ORDER_CREATED: 'Orden de compra creada',
+  PURCHASE_ORDER_SUBMITTED: 'Orden de compra enviada',
+  PURCHASE_ORDER_RECEIVED: 'Mercadería recibida',
+  PURCHASE_ORDER_CANCELLED: 'Orden de compra cancelada',
+  PURCHASE_ORDER_UPDATED: 'Orden de compra actualizada',
+  INVENTORY_OPENING: 'Inventario inicial',
+  INVENTORY_PURCHASE: 'Ingreso por compra',
+  INVENTORY_SALE: 'Salida por venta',
+  INVENTORY_RETURN: 'Devolución de inventario',
+  INVENTORY_ADJUSTMENT: 'Ajuste de inventario',
+  INVENTORY_DAMAGE: 'Baja por daño o merma',
+  INVENTORY_REVERSAL: 'Reversión de inventario',
+  ORDER_PAYMENT_APPROVED: 'Pago de pedido aprobado',
+  ORDER_PAYMENT_REJECTED: 'Pago de pedido rechazado',
+  ORDER_PAID_AT_STORE: 'Pedido cobrado en tienda',
+  ORDER_FULFILLMENT_UPDATED: 'Estado de entrega actualizado',
+  ORDER_CANCELLED: 'Pedido cancelado',
+}
+
+function getEntityLabel(entityType: string): string {
+  return ENTITY_LABELS[entityType] ?? entityType
+}
+
+function getActionLabel(action: string): string {
+  return ACTION_LABELS[action] ?? action
+}
+
+function getRecordLabel(entityId: string | null): string {
+  if (!entityId) return '—'
+  if (entityId === 'singleton') return 'Configuración única'
+  return entityId
+}
 
 export function AuditLogTab() {
   const [filters, setFilters] = useState<AuditLogFilters>(initialFilters)
@@ -46,9 +105,15 @@ export function AuditLogTab() {
     const rows = logsQuery.data ?? []
     if (!query) return rows
     return rows.filter((row) =>
-      [row.actor_label, row.action, row.entity_type, row.entity_id ?? ''].some((value) =>
-        value.toLowerCase().includes(query),
-      ),
+      [
+        row.actor_label,
+        row.action,
+        getActionLabel(row.action),
+        row.entity_type,
+        getEntityLabel(row.entity_type),
+        row.entity_id ?? '',
+        getRecordLabel(row.entity_id),
+      ].some((value) => value.toLowerCase().includes(query)),
     )
   }, [logsQuery.data, filters.search])
 
@@ -77,22 +142,22 @@ export function AuditLogTab() {
           </Button>
         </div>
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="space-y-1">
+        <div className="mt-3 grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="flex flex-col gap-1 sm:col-span-2 lg:col-span-2">
             <Label htmlFor="audit-search">{t('admin.audit.search')}</Label>
             <div className="relative flex items-center">
               <img alt="" className="pointer-events-none absolute left-2.5 size-[14px]" src={searchIcon} />
               <Input
                 id="audit-search"
                 className="pl-8"
-                placeholder={t('admin.audit.search')}
+                placeholder={t('admin.audit.searchPlaceholder')}
                 value={filters.search}
                 onChange={(event) => update({ search: event.target.value })}
               />
             </div>
           </div>
 
-          <div className="space-y-1">
+          <div className="flex flex-col gap-1">
             <Label htmlFor="audit-entity">{t('admin.audit.entity')}</Label>
             <Select
               id="audit-entity"
@@ -101,24 +166,24 @@ export function AuditLogTab() {
             >
               <option value="">{t('admin.audit.allEntities')}</option>
               {ENTITY_OPTIONS.map((entity) => (
-                <option key={entity} value={entity}>
-                  {entity}
+                <option key={entity.value} value={entity.value}>
+                  {entity.label}
                 </option>
               ))}
             </Select>
           </div>
 
-          <div className="space-y-1">
+          <div className="flex flex-col gap-1">
             <Label htmlFor="audit-action">{t('admin.audit.action')}</Label>
             <Input
               id="audit-action"
-              placeholder="STORE_SETTINGS_UPDATED…"
+              placeholder={t('admin.audit.actionPlaceholder')}
               value={filters.action}
               onChange={(event) => update({ action: event.target.value })}
             />
           </div>
 
-          <div className="space-y-1">
+          <div className="flex flex-col gap-1">
             <Label htmlFor="audit-from">{t('admin.audit.from')}</Label>
             <Input
               id="audit-from"
@@ -128,7 +193,7 @@ export function AuditLogTab() {
             />
           </div>
 
-          <div className="space-y-1">
+          <div className="flex flex-col gap-1">
             <Label htmlFor="audit-to">{t('admin.audit.to')}</Label>
             <Input
               id="audit-to"
@@ -163,6 +228,9 @@ export function AuditLogTab() {
               {filteredLogs.map((log) => {
                 const isExpanded = expandedId === log.id
                 const hasPayload = Boolean(log.before_data || log.after_data || log.metadata)
+                const actionLabel = getActionLabel(log.action)
+                const entityLabel = getEntityLabel(log.entity_type)
+                const recordLabel = getRecordLabel(log.entity_id)
 
                 return (
                   <Fragment key={log.id}>
@@ -179,13 +247,18 @@ export function AuditLogTab() {
                         ) : null}
                       </td>
                       <td className="px-3 py-2.5">
-                        <Badge variant="neutral" className="font-numeric">
-                          {log.action}
+                        <Badge variant="neutral" title={log.action}>
+                          {actionLabel}
                         </Badge>
                       </td>
-                      <td className="font-numeric px-3 py-2.5 text-ink">{log.entity_type}</td>
-                      <td className="font-numeric px-3 py-2.5 text-ink-secondary">
-                        {log.entity_id ?? '—'}
+                      <td className="px-3 py-2.5 text-ink" title={log.entity_type}>
+                        {entityLabel}
+                      </td>
+                      <td
+                        className="font-numeric px-3 py-2.5 text-ink-secondary"
+                        title={log.entity_id ?? undefined}
+                      >
+                        {recordLabel}
                       </td>
                       <td className="px-3 py-2.5 text-right">
                         {hasPayload ? (
