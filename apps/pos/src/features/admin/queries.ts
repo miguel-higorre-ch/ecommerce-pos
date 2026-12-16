@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { StoreSettingsInput } from '@storeops/validation'
+import type { StorefrontPaymentSettingsInput, StoreSettingsInput } from '@storeops/validation'
 import { reportKeys } from '@/features/reports/queries'
 import {
+  getStorefrontPaymentSettings,
   getStoreSettingsFull,
   listAuditLogs,
   listProfiles,
+  saveStorefrontPaymentSettings,
   updateProfile,
   updateStoreSettings,
 } from './api'
@@ -13,6 +15,7 @@ import type { AuditLogFilters, UpdateProfilePayload } from './types'
 export const adminKeys = {
   profiles: ['admin', 'profiles'] as const,
   settings: ['admin', 'settings'] as const,
+  paymentSettings: ['admin', 'payment-settings'] as const,
   audit: (filters: AuditLogFilters) => ['admin', 'audit', filters] as const,
 }
 
@@ -50,6 +53,26 @@ export function useUpdateStoreSettings(updatedBy: string | null) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: adminKeys.settings })
       void queryClient.invalidateQueries({ queryKey: reportKeys.settings })
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'audit'] })
+    },
+  })
+}
+
+export function useStorefrontPaymentSettings(enabled = true) {
+  return useQuery({
+    queryKey: adminKeys.paymentSettings,
+    queryFn: getStorefrontPaymentSettings,
+    enabled,
+  })
+}
+
+export function useSaveStorefrontPaymentSettings() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: StorefrontPaymentSettingsInput) =>
+      saveStorefrontPaymentSettings(input),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: adminKeys.paymentSettings })
       void queryClient.invalidateQueries({ queryKey: ['admin', 'audit'] })
     },
   })

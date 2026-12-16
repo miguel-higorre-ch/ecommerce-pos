@@ -6,6 +6,7 @@ import { useAuth } from '@/features/auth/AuthProvider'
 import { t, type MessageKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { AuditLogTab } from './components/AuditLogTab'
+import { PaymentSettingsTab } from './components/PaymentSettingsTab'
 import { StoreSettingsTab } from './components/StoreSettingsTab'
 import { UsersTab } from './components/UsersTab'
 import type { AdminTab } from './types'
@@ -19,6 +20,7 @@ interface AdminTabConfig {
 const ADMIN_TABS: AdminTabConfig[] = [
   { id: 'users', labelKey: 'admin.tab.users', capability: 'admin.users' },
   { id: 'settings', labelKey: 'admin.tab.settings', capability: 'admin.settings' },
+  { id: 'payments', labelKey: 'admin.tab.payments', capability: 'admin.settings' },
   { id: 'audit', labelKey: 'admin.tab.audit', capability: 'admin.audit' },
 ]
 
@@ -86,6 +88,7 @@ export function AdminPage() {
 
       {activeTab === 'users' ? <UsersTab /> : null}
       {activeTab === 'settings' ? <StoreSettingsTab /> : null}
+      {activeTab === 'payments' ? <PaymentSettingsTab /> : null}
       {activeTab === 'audit' ? <AuditLogTab /> : null}
     </div>
   )

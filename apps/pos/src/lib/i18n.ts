@@ -628,9 +628,11 @@ export const es = {
 
   'admin.eyebrow': 'SISTEMA / ADMINISTRACIÓN',
   'admin.title': 'Administración',
-  'admin.subtitle': 'Gestión de usuarios, configuración de tienda y bitácora de auditoría',
+  'admin.subtitle':
+    'Gestión de usuarios, configuración de tienda, métodos de pago y bitácora de auditoría',
   'admin.tab.users': 'Usuarios y roles',
   'admin.tab.settings': 'Configuración',
+  'admin.tab.payments': 'Métodos de pago',
   'admin.tab.audit': 'Auditoría',
 
   'admin.users.title': 'Usuarios y roles',
@@ -688,6 +690,56 @@ export const es = {
   'admin.settings.saved': 'Configuración guardada y registrada en auditoría.',
   'admin.settings.error.load': 'No se pudo cargar la configuración de la tienda.',
   'admin.settings.error.save': 'No se pudo guardar la configuración.',
+
+  'admin.payments.methodsSection': 'Métodos habilitados',
+  'admin.payments.methodsHint':
+    'Solo los métodos marcados aparecerán en el checkout de la tienda en línea.',
+  'admin.payments.method.manual_qr': 'QR bancario',
+  'admin.payments.method.manual_qrDescription':
+    'El cliente escanea el QR y sube su comprobante de pago.',
+  'admin.payments.method.manual_transfer': 'Transferencia bancaria',
+  'admin.payments.method.manual_transferDescription':
+    'El cliente transfiere a una de las cuentas bancarias configuradas.',
+  'admin.payments.method.pay_at_store': 'Pago en tienda o al retirar',
+  'admin.payments.method.pay_at_storeDescription':
+    'El cliente paga en caja cuando retira o recibe el pedido.',
+
+  'admin.payments.qrSection': 'Código QR de cobro',
+  'admin.payments.qrLabel': 'Imagen del QR',
+  'admin.payments.qrHint':
+    'PNG, JPG o WebP; máximo 2 MB. Se muestra al cliente que elige QR bancario.',
+  'admin.payments.qrEmpty': 'Aún no hay una imagen QR configurada.',
+  'admin.payments.qrPreviewAlt': 'Vista previa del código QR de cobro',
+  'admin.payments.qrUploading': 'Subiendo imagen.',
+  'admin.payments.qrRemove': 'Quitar imagen',
+  'admin.payments.qrErrorType': 'Formato no válido. Usa PNG, JPG o WebP.',
+  'admin.payments.qrErrorSize': 'La imagen supera el máximo de 2 MB.',
+  'admin.payments.qrErrorUpload': 'No se pudo subir la imagen del QR.',
+
+  'admin.payments.accountsSection': 'Cuentas bancarias para transferencias',
+  'admin.payments.accountsEmpty': 'No hay cuentas bancarias configuradas.',
+  'admin.payments.accountAdd': 'Agregar cuenta bancaria',
+  'admin.payments.accountRemove': 'Quitar cuenta',
+  'admin.payments.accountTitle': 'Cuenta bancaria',
+  'admin.payments.account.name': 'Banco',
+  'admin.payments.account.type': 'Tipo de cuenta',
+  'admin.payments.account.type.checking': 'Cuenta corriente',
+  'admin.payments.account.type.savings': 'Caja de ahorro',
+  'admin.payments.account.number': 'Número de cuenta',
+  'admin.payments.account.holderName': 'Titular',
+  'admin.payments.account.holderCi': 'CI / NIT del titular',
+
+  'admin.payments.pickupSection': 'Retiro y contacto',
+  'admin.payments.pickupAddress': 'Dirección de retiro',
+  'admin.payments.whatsappNumber': 'Número de WhatsApp',
+  'admin.payments.whatsappHint':
+    'Incluye el código de país. Ej.: +59171234567. Déjalo vacío para ocultar el contacto.',
+
+  'admin.payments.save': 'Guardar métodos de pago',
+  'admin.payments.saving': 'Guardando.',
+  'admin.payments.saved': 'Métodos de pago guardados correctamente.',
+  'admin.payments.error.load': 'No se pudieron cargar los métodos de pago.',
+  'admin.payments.error.save': 'No se pudieron guardar los métodos de pago.',
 
   'admin.audit.title': 'Registro de auditoría',
   'admin.audit.subtitle':

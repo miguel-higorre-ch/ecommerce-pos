@@ -1,4 +1,12 @@
-import type { ProfileUpdateInput, StoreSettingsInput } from '@storeops/validation'
+import {
+  CHECKOUT_PAYMENT_METHODS,
+  type BankAccountInput,
+  type CheckoutPaymentMethod,
+  type ProfileUpdateInput,
+  type StorefrontPaymentSettingsInput,
+  type StoreSettingsInput,
+} from '@storeops/validation'
+import type { Json } from '@storeops/shared'
 import { supabase } from '@/lib/supabase'
 import type {
   AuditLogFilters,
@@ -75,6 +83,109 @@ export async function updateStoreSettings(
     .single()
   if (error) throw new Error(error.message)
   return data
+}
+
+const PAYMENT_SETTINGS_KEYS = [
+  'payment_methods_enabled',
+  'bank_accounts',
+  'qr_image_path',
+  'pickup_address',
+  'whatsapp_number',
+] as const
+
+const STOREFRONT_ASSETS_BUCKET = 'storefront-assets'
+
+const QR_IMAGE_EXTENSIONS: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function readString(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
+function readPaymentMethods(value: unknown): CheckoutPaymentMethod[] {
+  if (!Array.isArray(value)) return []
+  return value.filter(
+    (item): item is CheckoutPaymentMethod =>
+      typeof item === 'string' &&
+      (CHECKOUT_PAYMENT_METHODS as readonly string[]).includes(item),
+  )
+}
+
+function readBankAccounts(value: unknown): BankAccountInput[] {
+  if (!Array.isArray(value)) return []
+  return value.filter(isRecord).map((item) => ({
+    name: readString(item.name),
+    accountType: item.account_type === 'savings' ? 'savings' : 'checking',
+    accountNumber: readString(item.account_number),
+    holderName: readString(item.holder_name),
+    holderCi: readString(item.holder_ci),
+  }))
+}
+
+export async function getStorefrontPaymentSettings(): Promise<StorefrontPaymentSettingsInput> {
+  const { data, error } = await supabase
+    .from('storefront_settings')
+    .select('key, value')
+    .in('key', [...PAYMENT_SETTINGS_KEYS])
+  if (error) throw new Error(error.message)
+
+  const values = new Map(data.map((row) => [row.key, row.value]))
+  return {
+    paymentMethodsEnabled: readPaymentMethods(values.get('payment_methods_enabled')),
+    bankAccounts: readBankAccounts(values.get('bank_accounts')),
+    qrImagePath: readString(values.get('qr_image_path')),
+    pickupAddress: readString(values.get('pickup_address')),
+    whatsappNumber: readString(values.get('whatsapp_number')),
+  }
+}
+
+export async function saveStorefrontPaymentSettings(
+  input: StorefrontPaymentSettingsInput,
+): Promise<void> {
+  const bankAccounts: Json = input.bankAccounts.map((account) => ({
+    name: account.name.trim(),
+    account_type: account.accountType,
+    account_number: account.accountNumber.trim(),
+    holder_name: account.holderName.trim(),
+    holder_ci: account.holderCi.trim(),
+  }))
+  const rows: Array<{ key: string; value: Json }> = [
+    { key: 'payment_methods_enabled', value: [...input.paymentMethodsEnabled] },
+    { key: 'bank_accounts', value: bankAccounts },
+    { key: 'qr_image_path', value: input.qrImagePath.trim() },
+    { key: 'pickup_address', value: input.pickupAddress.trim() },
+    { key: 'whatsapp_number', value: input.whatsappNumber.trim() },
+  ]
+
+  const { error } = await supabase
+    .from('storefront_settings')
+    .upsert(rows, { onConflict: 'key' })
+  if (error) throw new Error(error.message)
+}
+
+export async function uploadPaymentQrImage(file: File): Promise<string> {
+  const extension = QR_IMAGE_EXTENSIONS[file.type]
+  if (!extension) {
+    throw new Error('Formato de imagen no soportado. Usa PNG, JPG o WebP.')
+  }
+
+  const bucket = supabase.storage.from(STOREFRONT_ASSETS_BUCKET)
+  const path = `payment-qr/qr-${Date.now()}.${extension}`
+  const { error } = await bucket.upload(path, file, {
+    contentType: file.type,
+    cacheControl: '31536000',
+    upsert: false,
+  })
+  if (error) throw new Error(error.message)
+
+  return bucket.getPublicUrl(path).data.publicUrl
 }
 
 export async function listAuditLogs(filters: AuditLogFilters): Promise<AuditLogWithActor[]> {

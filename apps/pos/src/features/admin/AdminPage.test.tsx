@@ -29,8 +29,28 @@ const mockAdminStoreSettings = vi.hoisted(() => ({
   updated_at: '2026-12-01T00:00:00.000Z',
 }))
 
+const mockPaymentSettings = vi.hoisted(() => ({
+  paymentMethodsEnabled: ['manual_qr', 'manual_transfer', 'pay_at_store'],
+  bankAccounts: [
+    {
+      name: 'Banco Nacional de Bolivia',
+      accountType: 'checking',
+      accountNumber: '1234567890',
+      holderName: 'Ferretería El Tornillo S.R.L.',
+      holderCi: '1234567 LP',
+    },
+  ],
+  qrImagePath: '',
+  pickupAddress: 'Av. Principal #123, Zona Central, La Paz, Bolivia',
+  whatsappNumber: '+59171234567',
+}))
+
 vi.mock('@/features/auth/AuthProvider', () => ({
   useAuth: () => mockUseAuth(),
+}))
+
+vi.mock('@/features/admin/api', () => ({
+  uploadPaymentQrImage: vi.fn(),
 }))
 
 vi.mock('@/features/admin/queries', () => ({
@@ -67,6 +87,15 @@ vi.mock('@/features/admin/queries', () => ({
     error: null,
   }),
   useUpdateStoreSettings: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useStorefrontPaymentSettings: () => ({
+    data: mockPaymentSettings,
+    isLoading: false,
+    error: null,
+  }),
+  useSaveStorefrontPaymentSettings: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
   useAuditLogs: () => ({
     data: [
       {
@@ -124,6 +153,12 @@ describe('AdminPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Configuración' }))
     expect(screen.getByDisplayValue('Ferro Norte Central')).toBeInTheDocument()
     expect(screen.getByText('CPP Móvil (bloqueado por política contable)')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Métodos de pago' }))
+    expect(screen.getByText('Métodos habilitados')).toBeInTheDocument()
+    expect(
+      screen.getByDisplayValue('Av. Principal #123, Zona Central, La Paz, Bolivia'),
+    ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Auditoría' }))
     expect(screen.getByText('STORE_SETTINGS_UPDATED')).toBeInTheDocument()
