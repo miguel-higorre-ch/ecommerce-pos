@@ -8,7 +8,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/features/auth/AuthProvider'
-import { t } from '@/lib/i18n'
+import { t, type MessageKey } from '@/lib/i18n'
+
+const DEMO_ACCOUNTS = [
+  { labelKey: 'login.demoOwner', email: 'owner@example.com', password: 'password123' },
+  { labelKey: 'login.demoCashier', email: 'cashier@example.com', password: 'password123' },
+] as const satisfies ReadonlyArray<{ labelKey: MessageKey; email: string; password: string }>
 
 export function LoginPage() {
   const { session, isLoading, signIn } = useAuth()
@@ -16,6 +21,8 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
+    clearErrors,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<LoginInput>({
@@ -42,6 +49,12 @@ export function LoginPage() {
       setError('root', { message: result.error })
     }
   })
+
+  const fillDemoAccount = (account: (typeof DEMO_ACCOUNTS)[number]) => {
+    setValue('email', account.email, { shouldValidate: true })
+    setValue('password', account.password, { shouldValidate: true })
+    clearErrors('root')
+  }
 
   return (
     <div className="flex min-h-full items-center justify-center bg-canvas p-4">
@@ -105,6 +118,37 @@ export function LoginPage() {
                 {isSubmitting ? t('login.submitting') : t('login.submit')}
               </Button>
             </form>
+
+            <div className="mt-4 space-y-2 border-t border-line pt-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.8px] text-ink-secondary">
+                  {t('login.demoTitle')}
+                </p>
+                <p className="text-[11px] text-ink-secondary">{t('login.demoHint')}</p>
+              </div>
+              <div className="grid gap-2">
+                {DEMO_ACCOUNTS.map((account) => (
+                  <button
+                    key={account.email}
+                    type="button"
+                    onClick={() => fillDemoAccount(account)}
+                    className="flex items-center justify-between gap-3 rounded-[7px] border border-line bg-canvas px-3 py-2 text-left transition-colors hover:border-accent-border hover:bg-surface-hover"
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-[12px] font-semibold text-ink">
+                        {t(account.labelKey)}
+                      </span>
+                      <span className="block truncate font-code text-[11px] text-ink-secondary">
+                        {account.email} · {account.password}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-[11px] font-semibold text-accent-text">
+                      {t('login.demoUse')}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>

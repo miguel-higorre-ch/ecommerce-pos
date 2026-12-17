@@ -29,6 +29,11 @@ export const es = {
   'login.submit': 'Entrar',
   'login.submitting': 'Ingresando…',
   'login.error': 'Credenciales inválidas o usuario inactivo.',
+  'login.demoTitle': 'Cuentas de demostración',
+  'login.demoHint': 'Haz clic en una cuenta para completar el formulario.',
+  'login.demoOwner': 'Owner (Administrador)',
+  'login.demoCashier': 'Cajero',
+  'login.demoUse': 'Usar',
 
   'dashboard.title': 'Panel',
   'dashboard.eyebrow': 'OPERACIÓN / PANEL',
