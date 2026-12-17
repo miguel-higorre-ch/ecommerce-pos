@@ -25,7 +25,7 @@
 # Never add the Supabase service-role key, captcha secret, or AWS credentials here.
 # Rewrite rules are configured per Amplify app (see
 # docs/implementation/Deployment-and-Rollback-Plan.md):
-#   /api/*            -> API Gateway HTTP API stage ($1) (POST /sales, POST /orders)
+#   /api/*            -> API Gateway HTTP API stage (POST /sales, POST /orders)
 #   everything else   -> /index.html (SPA fallback)
 #
 # Zero-cost policy: build on merge to main; create preview branches on demand so
@@ -39,6 +39,7 @@ applications:
       phases:
         preBuild:
           commands:
+            - nvm use 22
             - npm ci
         build:
           commands:
@@ -57,6 +58,7 @@ applications:
       phases:
         preBuild:
           commands:
+            - nvm use 22
             - npm ci
         build:
           commands:
