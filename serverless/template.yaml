@@ -29,6 +29,11 @@ Parameters:
     Type: String
     Default: turnstile
     AllowedValues: [turnstile, hcaptcha]
+  OrdersRateLimitHashSecret:
+    Type: String
+    Default: ''
+    NoEcho: true
+    Description: Optional HMAC secret for rate-limit buckets. Defaults to CaptchaSecret when empty.
   OrdersRateLimitIp:
     Type: String
     Default: '20'
@@ -103,6 +108,7 @@ Resources:
           SUPABASE_SERVICE_ROLE_KEY: !Ref SupabaseServiceRoleKey
           CAPTCHA_PROVIDER: !Ref CaptchaProvider
           CAPTCHA_SECRET: !Ref CaptchaSecret
+          ORDER_RATE_LIMIT_HASH_SECRET: !Ref OrdersRateLimitHashSecret
           ORDER_RATE_LIMIT_IP: !Ref OrdersRateLimitIp
           ORDER_RATE_LIMIT_PHONE: !Ref OrdersRateLimitPhone
           ORDER_RATE_LIMIT_WINDOW_SECONDS: !Ref OrdersRateLimitWindowSeconds

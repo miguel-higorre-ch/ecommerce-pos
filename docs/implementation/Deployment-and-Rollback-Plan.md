@@ -10,20 +10,28 @@
 Migrations, RLS policies, and transactional workflows must be applied and tested on the local Supabase instance before being applied to a remote (preview or production) project.
 
 ## 2. AWS Amplify Hosting configuration
-- Connect the GitHub repository to an Amplify app. `main` maps to production; other branches map to preview environments.
-- Build with the repository-root `amplify.yml`; publish `apps/web/dist`.
-- Set environment variables per branch in the Amplify console:
-  - `VITE_SUPABASE_URL`
-  - `VITE_SUPABASE_ANON_KEY`
-  - `VITE_CAPTCHA_PROVIDER` (`turnstile` or `hcaptcha`)
-  - `VITE_CAPTCHA_SITE_KEY` (public site key; the secret stays in Lambda)
-  - Optional `VITE_API_BASE_URL` only if the API is not same-origin.
-- Never place the Supabase service-role key, captcha secret, AWS credentials, or SIAT certificates in Amplify variables; those are server-only.
-- Configure Amplify rewrites (app-level settings):
+- Connect the GitHub repository to **two** Amplify Hosting apps (`D-13`): the POS app uses app root `apps/pos` (publishes `apps/pos/dist`) and the storefront app uses app root `apps/storefront` (publishes `apps/storefront/dist`). Each app has its own domain and its own environment variables.
+- In the Amplify console, select **My app is a monorepo** for each app and enter the app root above; Amplify stores `AMPLIFY_MONOREPO_APP_ROOT` with that value. For existing apps created outside the console wizard, set `AMPLIFY_MONOREPO_APP_ROOT` (`apps/pos` or `apps/storefront`) manually in Environment variables.
+- Build with the repository-root `amplify.yml`; each `applications` entry sets `buildPath: /` to run `npm ci` and `npm run build --workspace <app>` from the monorepo root, and publishes the artifact from the workspace `dist` directory.
+- Set environment variables per app and per branch in the Amplify console:
+  - **POS (`apps/pos`):**
+    - `VITE_SUPABASE_URL`
+    - `VITE_SUPABASE_ANON_KEY`
+    - `VITE_STOREFRONT_URL` (optional public storefront URL fallback)
+    - `VITE_SHOW_DEMO_ACCOUNTS` — leave **unset or `false` in production**; it only shows the local/preview demo credentials panel on the login screen. Enable (`true`) only in local/preview environments that use seed accounts.
+  - **Storefront (`apps/storefront`):**
+    - `VITE_SUPABASE_URL`
+    - `VITE_SUPABASE_ANON_KEY`
+    - `VITE_CAPTCHA_PROVIDER` (`turnstile` or `hcaptcha`)
+    - `VITE_CAPTCHA_SITE_KEY` (public site key; the secret stays in Lambda)
+    - `VITE_API_BASE_URL` — leave empty in production; the app calls same-origin `/api/*`
+    - `VITE_STORE_WHATSAPP`, `VITE_STORE_ADDRESS`, `VITE_STORE_HOURS` (optional public contact data)
+- Never place the Supabase service-role key, captcha secret, AWS credentials, or SIAT certificates in Amplify variables; those are server-only. The storefront carries only the anon key (`D-14`).
+- Configure Amplify rewrites **per app** (app-level settings). Both apps proxy `/api/*` to the same API Gateway HTTP API stage and fall back to their own `index.html`:
 
 | Source | Target | Purpose |
 |---|---|---|
-| `</api/(.*)>` | `https://<api-id>.execute-api.<region>.amazonaws.com/<stage>/$1` | Proxy transactional API to API Gateway |
+| `</api/(.*)>` | `https://<api-id>.execute-api.<region>.amazonaws.com/<stage>/$1` | Proxy transactional API to API Gateway (`POST /sales`, `POST /orders`) |
 | `</^[^.]+$\|\.(?!(css\|gif\|ico\|jpg\|js\|png\|txt\|svg\|woff\|woff2\|ttf\|map\|json\|webp)$)([^.]+$)/>` | `/index.html` | SPA fallback for React Router deep links |
 
 - Keep `/api/*` out of the SPA fallback; verify a real POST and a deep link after each rewrite change.
@@ -35,14 +43,15 @@ Migrations, RLS policies, and transactional workflows must be applied and tested
 - Source lives in `api/`; `serverless/template.yaml` (AWS SAM) defines the HTTP API, Lambda functions, routes, IAM role, log groups, and alarms.
 - Lambda runtime: Node.js 20 or 22.
   - `SalesFunction`: `SUPABASE_URL`, `SUPABASE_ANON_KEY`.
-  - `OrdersFunction`: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CAPTCHA_PROVIDER`, `CAPTCHA_SECRET`, `ORDER_RATE_LIMIT_IP`, `ORDER_RATE_LIMIT_PHONE`, `ORDER_RATE_LIMIT_WINDOW_SECONDS`.
+  - `OrdersFunction`: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CAPTCHA_PROVIDER`, `CAPTCHA_SECRET`, `ORDER_RATE_LIMIT_HASH_SECRET` (optional, defaults to `CAPTCHA_SECRET`), `ORDER_RATE_LIMIT_IP`, `ORDER_RATE_LIMIT_PHONE`, `ORDER_RATE_LIMIT_WINDOW_SECONDS`.
   - The service-role key is approved only for the orders handler (F1-23); it is never placed in the browser bundle. `anon`/`authenticated` no longer have `EXECUTE` on `create_order` (see `docs/implementation/F1-23-orders-endpoint.md`).
 - API Gateway routes mirror the SDD (`POST /sales`, `POST /orders`, later receiving/cash/returns).
 - The Vercel-style handler is adapted to the API Gateway v2 event/response contract (or wrapped with a serverless adapter). Response shape and status codes stay identical to the current API.
 - Deploy from GitHub Actions using an OIDC-assumed AWS role — no long-lived access keys:
   - `sam build`
   - `sam deploy --stack-name storeops-api-<env> --parameter-overrides ...`
-- Keep a `preview` and a `prod` stage/stack; Amplify branch rewrites target the matching stage.
+  - Required parameters: `StageName`, `SupabaseUrl`, `SupabaseAnonKey`, `SupabaseServiceRoleKey`, `CaptchaSecret`, `CaptchaProvider`; optional: `OrdersRateLimitHashSecret` and the rate-limit parameters.
+- Keep a `preview` and a `prod` stage/stack; each Amplify app's `/api/*` rewrite targets the matching stage.
 - CloudWatch: 7-day log retention (zero-cost policy), at most ~10 alarms for Lambda errors/throttles and API 5xx rate.
 
 ## 4. Release workflow
@@ -66,8 +75,8 @@ Migrations, RLS policies, and transactional workflows must be applied and tested
 - [ ] Migration reviewed
 - [ ] Migration and RLS tests passed on local Supabase
 - [ ] Backup/export verified
-- [ ] Amplify environment variables confirmed per branch (Supabase, captcha site key)
-- [ ] Amplify rewrite rules verified (`/api/*` proxy + SPA fallback)
+- [ ] Amplify environment variables confirmed per app/branch (POS and storefront values above; `VITE_SHOW_DEMO_ACCOUNTS` unset in production)
+- [ ] Amplify apps configured with app roots `apps/pos` and `apps/storefront`, separate domains, and rewrite rules verified (`/api/*` proxy + SPA fallback) on both apps
 - [ ] API Gateway stage and Lambda environment confirmed (including captcha secret and rate-limit values)
 - [ ] `create_order` is executable only by `service_role`; the orders endpoint returns 201/400/403/429 in smoke tests
 - [ ] CloudWatch alarms and log retention configured

@@ -44,14 +44,33 @@ npm run dev
 
 Local services (default ports): API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`, DB `54322`.
 
-## Environment variables (`apps/pos/.env.local`)
+## Environment variables
 
-| Variable                 | Description                                       |
-| ------------------------ | ------------------------------------------------- |
-| `VITE_SUPABASE_URL`      | Supabase API URL (local or remote)                |
-| `VITE_SUPABASE_ANON_KEY` | Supabase anon key (safe in browser only with RLS) |
+Each app has its own `.env.example`; copy it to `.env.local` for local development. Production values are configured per Amplify app and branch (see `docs/implementation/Deployment-and-Rollback-Plan.md`).
 
-Never put the service-role key in the frontend. It belongs only in server-side environments.
+**POS (`apps/pos/.env.example`)**
+
+| Variable                  | Description                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------ |
+| `VITE_SUPABASE_URL`       | Supabase API URL (local or remote)                                                         |
+| `VITE_SUPABASE_ANON_KEY`  | Supabase anon key (safe in browser only with RLS)                                          |
+| `VITE_STOREFRONT_URL`     | Optional public storefront URL fallback                                                    |
+| `VITE_SHOW_DEMO_ACCOUNTS` | `true` shows the demo owner/cashier login panel (local/preview only; hidden unless `true`) |
+
+**Storefront (`apps/storefront/.env.example`)**
+
+| Variable                 | Description                                                                |
+| ------------------------ | -------------------------------------------------------------------------- |
+| `VITE_SUPABASE_URL`      | Supabase API URL (local or remote)                                         |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon key (safe in browser only with RLS)                          |
+| `VITE_CAPTCHA_PROVIDER`  | `turnstile` (default) or `hcaptcha`                                        |
+| `VITE_CAPTCHA_SITE_KEY`  | Public captcha site key (secret stays in the Lambda)                       |
+| `VITE_API_BASE_URL`      | Optional API base URL; leave empty in production to use same-origin `/api` |
+| `VITE_STORE_WHATSAPP`    | Optional public WhatsApp number                                            |
+| `VITE_STORE_ADDRESS`     | Optional public store address                                              |
+| `VITE_STORE_HOURS`       | Optional public business hours                                             |
+
+Never put the service-role key or any server secret in frontend environment variables. It belongs only in server-side environments (Lambda).
 
 ## Scripts
 
@@ -111,7 +130,7 @@ Migrations, RLS policies, and transactional workflows must be applied and tested
 
 ## Deployment
 
-The SPA is deployed on **AWS Amplify Hosting** using `amplify.yml` (GitHub-connected builds, branch previews, SPA fallback rewrites). Transactional endpoints run on **AWS Lambda behind API Gateway**, reached through the Amplify `/api/*` rewrite. Files use **Amazon S3** when image upload is implemented. The target running cost is **$0/month inside AWS Free Tier**, with $0.01 billing alerts and no paid services (default `*.amplifyapp.com` domain, no NAT Gateway/Route 53/WAF/provisioned concurrency). Full configuration, rollback, and the free-tier budget are in `docs/implementation/Deployment-and-Rollback-Plan.md`.
+Both SPAs (POS and storefront) deploy independently on **AWS Amplify Hosting** using the repository-root `amplify.yml` with separate app roots (`apps/pos` and `apps/storefront`), separate domains, branch previews, and SPA fallback plus `/api/*` rewrites. Transactional endpoints run on **AWS Lambda behind API Gateway**, reached through each app's Amplify `/api/*` rewrite. Files use **Amazon S3** when image upload is implemented. The target running cost is **$0/month inside AWS Free Tier**, with $0.01 billing alerts and no paid services (default `*.amplifyapp.com` domains, no NAT Gateway/Route 53/WAF/provisioned concurrency). Environment variables per app/branch and full configuration, rollback, and the free-tier budget are in `docs/implementation/Deployment-and-Rollback-Plan.md`.
 
 ## Documentation
 

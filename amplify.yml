@@ -1,26 +1,70 @@
-# AWS Amplify Hosting build specification.
-# App: StoreOps POS SPA (React + Vite). Output: apps/pos/dist.
-# Environment variables (per branch, Amplify console):
-#   VITE_SUPABASE_URL
-#   VITE_SUPABASE_ANON_KEY
-# Rewrite rules are configured in the Amplify app (see docs/implementation/Deployment-and-Rollback-Plan.md):
-#   /api/*      -> API Gateway HTTP API stage (POST /sales, POST /orders)
-#   everything else -> /index.html (SPA fallback)
-# Zero-cost policy: build on merge to main; create preview branches on demand so the
-# ~1,000 free build minutes/month are not exhausted. Default *.amplifyapp.com domain.
+# AWS Amplify Hosting monorepo build specification.
+#
+# Create TWO Amplify Hosting apps connected to this repository (D-13). For each
+# app, select "My app is a monorepo" and set the app root in the Amplify console:
+#   1. POS         -> app root: apps/pos         (sets AMPLIFY_MONOREPO_APP_ROOT=apps/pos)
+#                     publishes apps/pos/dist
+#   2. Storefront  -> app root: apps/storefront  (sets AMPLIFY_MONOREPO_APP_ROOT=apps/storefront)
+#                     publishes apps/storefront/dist
+# Each app has its own domain and its own branch environment variables.
+#
+# Environment variables (configure in the Amplify console per app/branch):
+#   POS:
+#     VITE_SUPABASE_URL
+#     VITE_SUPABASE_ANON_KEY
+#     VITE_STOREFRONT_URL (optional fallback)
+#     VITE_SHOW_DEMO_ACCOUNTS (leave unset/false in production)
+#   Storefront:
+#     VITE_SUPABASE_URL
+#     VITE_SUPABASE_ANON_KEY
+#     VITE_CAPTCHA_PROVIDER (turnstile | hcaptcha)
+#     VITE_CAPTCHA_SITE_KEY (public site key; secret stays in Lambda)
+#     VITE_API_BASE_URL (leave empty in production: uses same-origin /api/*)
+#     VITE_STORE_WHATSAPP, VITE_STORE_ADDRESS, VITE_STORE_HOURS (optional)
+#
+# Never add the Supabase service-role key, captcha secret, or AWS credentials here.
+# Rewrite rules are configured per Amplify app (see
+# docs/implementation/Deployment-and-Rollback-Plan.md):
+#   /api/*            -> API Gateway HTTP API stage ($1) (POST /sales, POST /orders)
+#   everything else   -> /index.html (SPA fallback)
+#
+# Zero-cost policy: build on merge to main; create preview branches on demand so
+# the ~1,000 free build minutes/month are not exhausted. Default *.amplifyapp.com
+# domain per app.
 version: 1
-frontend:
-  phases:
-    preBuild:
-      commands:
-        - npm ci
-    build:
-      commands:
-        - npm run build --workspace @storeops/pos
-  artifacts:
-    baseDirectory: apps/pos/dist
-    files:
-      - '**/*'
-  cache:
-    paths:
-      - node_modules/**/*
+applications:
+  - appRoot: apps/pos
+    frontend:
+      buildPath: / # install and build from the monorepo root
+      phases:
+        preBuild:
+          commands:
+            - npm ci
+        build:
+          commands:
+            - npm run build --workspace @storeops/pos
+      artifacts:
+        baseDirectory: apps/pos/dist
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*
+
+  - appRoot: apps/storefront
+    frontend:
+      buildPath: / # install and build from the monorepo root
+      phases:
+        preBuild:
+          commands:
+            - npm ci
+        build:
+          commands:
+            - npm run build --workspace @storeops/storefront
+      artifacts:
+        baseDirectory: apps/storefront/dist
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*
