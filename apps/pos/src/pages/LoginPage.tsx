@@ -18,6 +18,8 @@ const DEMO_ACCOUNTS = [
 export function LoginPage() {
   const { session, isLoading, signIn } = useAuth()
   const location = useLocation()
+  // Demo credentials are local/preview only. Keep hidden by default in production.
+  const showDemoAccounts = import.meta.env.VITE_SHOW_DEMO_ACCOUNTS === 'true'
   const {
     register,
     handleSubmit,
@@ -119,36 +121,38 @@ export function LoginPage() {
               </Button>
             </form>
 
-            <div className="mt-4 space-y-2 border-t border-line pt-4">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.8px] text-ink-secondary">
-                  {t('login.demoTitle')}
-                </p>
-                <p className="text-[11px] text-ink-secondary">{t('login.demoHint')}</p>
-              </div>
-              <div className="grid gap-2">
-                {DEMO_ACCOUNTS.map((account) => (
-                  <button
-                    key={account.email}
-                    type="button"
-                    onClick={() => fillDemoAccount(account)}
-                    className="flex items-center justify-between gap-3 rounded-[7px] border border-line bg-canvas px-3 py-2 text-left transition-colors hover:border-accent-border hover:bg-surface-hover"
-                  >
-                    <span className="min-w-0">
-                      <span className="block text-[12px] font-semibold text-ink">
-                        {t(account.labelKey)}
+            {showDemoAccounts ? (
+              <div className="mt-4 space-y-2 border-t border-line pt-4">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.8px] text-ink-secondary">
+                    {t('login.demoTitle')}
+                  </p>
+                  <p className="text-[11px] text-ink-secondary">{t('login.demoHint')}</p>
+                </div>
+                <div className="grid gap-2">
+                  {DEMO_ACCOUNTS.map((account) => (
+                    <button
+                      key={account.email}
+                      type="button"
+                      onClick={() => fillDemoAccount(account)}
+                      className="flex items-center justify-between gap-3 rounded-[7px] border border-line bg-canvas px-3 py-2 text-left transition-colors hover:border-accent-border hover:bg-surface-hover"
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-[12px] font-semibold text-ink">
+                          {t(account.labelKey)}
+                        </span>
+                        <span className="block truncate font-code text-[11px] text-ink-secondary">
+                          {account.email} · {account.password}
+                        </span>
                       </span>
-                      <span className="block truncate font-code text-[11px] text-ink-secondary">
-                        {account.email} · {account.password}
+                      <span className="shrink-0 text-[11px] font-semibold text-accent-text">
+                        {t('login.demoUse')}
                       </span>
-                    </span>
-                    <span className="shrink-0 text-[11px] font-semibold text-accent-text">
-                      {t('login.demoUse')}
-                    </span>
-                  </button>
-                ))}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            ) : null}
           </CardContent>
         </Card>
       </div>

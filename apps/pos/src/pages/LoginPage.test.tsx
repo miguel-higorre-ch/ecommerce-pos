@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LoginPage } from './LoginPage'
 
 const mockUseAuth = vi.fn(() => ({
@@ -13,7 +13,14 @@ vi.mock('@/features/auth/AuthProvider', () => ({
   useAuth: () => mockUseAuth(),
 }))
 
-afterEach(cleanup)
+beforeEach(() => {
+  vi.stubEnv('VITE_SHOW_DEMO_ACCOUNTS', 'true')
+})
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllEnvs()
+})
 
 function renderLoginPage() {
   return render(
@@ -24,12 +31,28 @@ function renderLoginPage() {
 }
 
 describe('LoginPage', () => {
-  it('shows owner and cashier demo credentials', () => {
+  it('shows owner and cashier demo credentials when VITE_SHOW_DEMO_ACCOUNTS is true', () => {
     renderLoginPage()
 
     expect(screen.getByText(/owner@example\.com/)).toBeInTheDocument()
     expect(screen.getByText(/cashier@example\.com/)).toBeInTheDocument()
     expect(screen.getAllByText(/password123/)).toHaveLength(2)
+  })
+
+  it('hides demo credentials unless VITE_SHOW_DEMO_ACCOUNTS is true', () => {
+    vi.stubEnv('VITE_SHOW_DEMO_ACCOUNTS', 'false')
+    renderLoginPage()
+
+    expect(screen.queryByText(/Cuentas de demostración/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/owner@example\.com/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/cashier@example\.com/)).not.toBeInTheDocument()
+  })
+
+  it('hides demo credentials when VITE_SHOW_DEMO_ACCOUNTS is unset', () => {
+    vi.stubEnv('VITE_SHOW_DEMO_ACCOUNTS', '')
+    renderLoginPage()
+
+    expect(screen.queryByText(/owner@example\.com/)).not.toBeInTheDocument()
   })
 
   it('fills the form when a demo account is selected', () => {
