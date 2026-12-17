@@ -91,7 +91,7 @@ Resources:
       BuildProperties:
         EntryPoints:
           - api/sales.ts
-        Format: esm
+        Format: cjs
         Target: node22
         Minify: true
         Sourcemap: false
@@ -124,7 +124,7 @@ Resources:
       BuildProperties:
         EntryPoints:
           - api/orders.ts
-        Format: esm
+        Format: cjs
         Target: node22
         Minify: true
         Sourcemap: false
